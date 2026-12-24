@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Совёнок · Бесконечное лето</title>
+  
+  
+  
+  <style>
+    :root {
+      --paper: #f6f4f7;
+      --slate: #8799a0;
+      --sage: #aab7b7;
+      --ink: #080808;
+      --ink-black: #000000;
+      --ink-white: #ffffff;
+      --ink-muted: #888888;
+      --glass-card: rgba(199, 215, 229, 0.87);
+      --glass-ctrl: rgba(201, 216, 229, 0.87);
+      --glass-ctrl-hover: rgba(199, 215, 229, 0.96);
+      --glass-feature: rgba(231, 230, 233, 0.80);
+      --ctrl-glyph: #111111;
+      --speaker: #426a80;
+      --compass-needle: #3f6880;
+      --compass-hairline: #c9d8e5;
+      --compass-label: #162633;
+      --accent-sky: #8cb9d1;
+      --accent-rose: #d993ad;
+      --link: #347cac;
+      --footer-link: #317db0;
+      --donate-bg: #f0a8cc;
+      --donate-fg: #df69a7;
+      --glow: rgba(133, 182, 245, 0.47);
+      --radius-card: 10px;
+      --radius-glass: 7px;
+      --radius-btn: 6px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--slate);
+      color: var(--ink);
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Full-bleed 3D Walk Viewport */
+    #walk-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: var(--slate);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #walk-stage.is-dragging {
+      cursor: grabbing;
+    }
+
+    #walk-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Subtle atmospheric vignette to keep glass UI calm */
+    .walk-haze {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, transparent 55%, rgba(135, 153, 160, 0.22) 100%);
+      z-index: 2;
+    }
+
+    /* HUD Layer */
+    .hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Glass Control Buttons — exact reference geometry */
+    .ctrl-btn {
+      pointer-events: auto;
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-glass);
+      background: var(--glass-ctrl);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ctrl-glyph);
+      font-family: 'Roboto', sans-serif;
+      font-size: 14px;
+      line-height: 18px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: background-color 150ms ease, transform 120ms ease, opacity 400ms ease;
+      position: relative;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--glass-ctrl-hover);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn:focus-visible {
+      outline: 2px solid var(--link);
+      outline-offset: 2px;
+    }
+
+    .ctrl-btn.is-active {
+      background: var(--ink-black);
+      color: var(--ink-white);
+    }
+
+    .ctrl-btn.is-active svg {
+      color: var(--ink-white);
+    }
+
+    .ctrl-btn .speaker-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--speaker);
+      transition: opacity 150ms ease;
+    }
+
+    /* Top-left: M button */
+    .hud-top-left {
+      position: absolute;
+      top: 19px;
+      left: 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Top-right: Speaker & S button */
+    .hud-top-right {
+      position: absolute;
+      top: 19px;
+      right: 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Middle-right: K button & Compass */
+    .hud-mid-right {
+      position: absolute;
+      top: 59%;
+      right: 23px;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .compass {
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      width: 24px;
+      padding: 4px 0;
+      border-radius: var(--radius-glass);
+      background: rgba(201, 216, 229, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .compass-letter {
+      font-size: 9px;
+      line-height: 10px;
+      font-weight: 400;
+      color: var(--compass-label);
+      letter-spacing: 0.02em;
+    }
+
+    .compass-needle-wrap {
+      width: 16px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 80ms linear;
+    }
+
+    /* Intro Card — exact reference styling */
+    .intro-card {
+      pointer-events: auto;
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(570px, calc(100vw - 40px));
+      min-height: 208px;
+      padding: 35px 30px;
+      border-radius: var(--radius-glass);
+      background: var(--glass-card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 500ms ease, transform 500ms ease;
+    }
+
+    .intro-card.is-hidden {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-12px);
+      pointer-events: none;
+    }
+
+    .intro-title {
+      font-size: 25px;
+      line-height: 30px;
+      font-weight: 400;
+      letter-spacing: -0.7px;
+      color: var(--ink);
+    }
+
+    .intro-subtitle {
+      margin-top: 22px;
+      font-size: 25px;
+      line-height: 30px;
+      font-weight: 400;
+      letter-spacing: -1px;
+      color: var(--ink);
+    }
+
+    .intro-actions {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      height: 44px;
+      padding: 0 22px;
+      border-radius: var(--radius-btn);
+      background: var(--ink-black);
+      color: var(--ink-white);
+      border: none;
+      font-family: 'Roboto', sans-serif;
+      font-size: 16px;
+      line-height: 20px;
+      font-weight: 400;
+      letter-spacing: -0.4px;
+      cursor: pointer;
+      transition: background-color 200ms ease, letter-spacing 200ms ease, transform 120ms ease;
+    }
+
+    .btn-primary:hover {
+      background: #1c1c1c;
+      letter-spacing: -0.1px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius-btn);
+      background: var(--glass-feature);
+      color: var(--ink);
+      border: none;
+      font-family: 'Roboto', sans-serif;
+      font-size: 16px;
+      line-height: 20px;
+      font-weight: 400;
+      letter-spacing: -0.4px;
+      cursor: pointer;
+      transition: background-color 150ms ease, transform 120ms ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(246, 244, 247, 0.95);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    /* Bottom HUD bar: Current location & subtle controls hint */
+    .hud-bottom-left {
+      position: absolute;
+      bottom: 22px;
+      left: 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .location-pill {
+      padding: 10px 16px;
+      border-radius: var(--radius-glass);
+      background: var(--glass-ctrl);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      border: none;
+      text-align: left;
+      transition: background-color 150ms ease, transform 120ms ease;
+    }
+
+    .location-pill:hover {
+      background: var(--glass-ctrl-hover);
+    }
+
+    .location-pill:active {
+      transform: scale(0.98);
+    }
+
+    .location-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(90deg, var(--accent-sky), var(--accent-rose));
+      flex-shrink: 0;
+    }
+
+    .location-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .location-label {
+      font-size: 11px;
+      line-height: 14px;
+      color: var(--compass-label);
+      letter-spacing: -0.1px;
+    }
+
+    .location-name {
+      font-size: 15px;
+      line-height: 19px;
+      color: var(--ink);
+      letter-spacing: -0.3px;
+    }
+
+    .time-pill {
+      padding: 10px 14px;
+      border-radius: var(--radius-glass);
+      background: var(--glass-ctrl);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 13px;
+      line-height: 16px;
+      color: var(--compass-label);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.2px;
+    }
+
+    .hud-bottom-right {
+      position: absolute;
+      bottom: 22px;
+      right: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .key-hint {
+      padding: 8px 12px;
+      border-radius: var(--radius-glass);
+      background: var(--glass-ctrl);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 13px;
+      line-height: 16px;
+      color: var(--compass-label);
+      letter-spacing: -0.2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: rgba(246, 244, 247, 0.78);
+      color: var(--ink);
+      font-size: 11px;
+      line-height: 1;
+      font-weight: 400;
+    }
+
+    /* Controls Help Popover (toggled by K) */
+    .controls-popover {
+      pointer-events: none;
+      position: absolute;
+      top: 59%;
+      right: 118px;
+      transform: translateY(-50%);
+      width: 264px;
+      padding: 18px 20px;
+      border-radius: var(--radius-card);
+      background: var(--glass-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 200ms ease, visibility 200ms ease, transform 200ms ease;
+    }
+
+    .controls-popover.is-open {
+      pointer-events: auto;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .controls-popover h3 {
+      font-size: 16px;
+      line-height: 20px;
+      font-weight: 400;
+      letter-spacing: -0.4px;
+      margin-bottom: 12px;
+      color: var(--ink);
+    }
+
+    .controls-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .controls-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      line-height: 16px;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+    }
+
+    .controls-list span.muted {
+      color: var(--compass-label);
+    }
+
+    /* Camp Map Modal Overlay (opened by M) */
+    .map-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(246, 244, 247, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 260ms ease, visibility 260ms ease;
+    }
+
+    .map-overlay.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Soft periwinkle glow from reference */
+    .map-overlay::after {
+      content: '';
+      position: fixed;
+      right: -80px;
+      bottom: -80px;
+      width: 520px;
+      height: 360px;
+      background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+      filter: blur(35px);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .map-modal {
+      width: min(1160px, 100%);
+      max-height: calc(100vh - 56px);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      transform: translateY(12px);
+      transition: transform 280ms ease;
+    }
+
+    .map-overlay.is-open .map-modal {
+      transform: translateY(0);
+    }
+
+    .map-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .map-title-group h2 {
+      font-size: 36px;
+      line-height: 42px;
+      font-weight: 400;
+      letter-spacing: -1px;
+      color: var(--ink);
+    }
+
+    .map-title-group p {
+      margin-top: 6px;
+      font-size: 18px;
+      line-height: 23px;
+      letter-spacing: -0.5px;
+      color: var(--ink-muted);
+    }
+
+    .map-title-accent {
+      background: linear-gradient(90deg, var(--accent-sky), var(--accent-rose));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .map-close-btn {
+      height: 42px;
+      padding: 0 18px;
+      border-radius: var(--radius-btn);
+      background: var(--ink-black);
+      color: var(--ink-white);
+      border: none;
+      font-family: 'Roboto', sans-serif;
+      font-size: 16px;
+      line-height: 20px;
+      letter-spacing: -0.4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 180ms ease, transform 120ms ease;
+    }
+
+    .map-close-btn:hover {
+      background: #1f1f1f;
+    }
+
+    .map-close-btn:active {
+      transform: scale(0.97);
+    }
+
+    .map-body {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    /* Interactive Camp Map Board */
+    .map-board {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1100 / 619;
+      max-height: 62vh;
+      border-radius: var(--radius-glass);
+      background: var(--sage);
+      overflow: hidden;
+    }
+
+    .map-board-img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+      filter: saturate(0.85) contrast(0.96);
+    }
+
+    /* Subtle glass wash over map photo so pins & paths read clearly */
+    .map-board-wash {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(199, 215, 229, 0.22) 0%, rgba(170, 183, 183, 0.14) 100%);
+      pointer-events: none;
+    }
+
+    .map-paths-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Location Pins on the Map */
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border: none;
+      background: var(--glass-card);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: var(--radius-btn);
+      padding: 6px 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink);
+      font-family: 'Roboto', sans-serif;
+      font-size: 13px;
+      line-height: 16px;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease, transform 150ms ease, color 150ms ease;
+    }
+
+    .map-pin:hover {
+      background: var(--ink-black);
+      color: var(--ink-white);
+      transform: translate(-50%, -50%) scale(1.04);
+      z-index: 4;
+    }
+
+    .map-pin.is-current {
+      background: var(--ink-black);
+      color: var(--ink-white);
+      z-index: 3;
+    }
+
+    .map-pin-num {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.72;
+    }
+
+    .map-pin-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--link);
+      flex-shrink: 0;
+    }
+
+    .map-pin.is-current .map-pin-dot,
+    .map-pin:hover .map-pin-dot {
+      background: var(--donate-bg);
+    }
+
+    /* Player live position marker on map */
+    .map-player-marker {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .map-player-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--donate-fg);
+      position: absolute;
+      top: 1px;
+      left: 1px;
+    }
+
+    /* Location Directory Sidebar */
+    .map-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: 62vh;
+      padding-right: 4px;
+    }
+
+    .loc-card {
+      width: 100%;
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: var(--radius-card);
+      background: var(--glass-feature);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background-color 150ms ease, transform 120ms ease;
+    }
+
+    .loc-card:hover {
+      background: var(--glass-card);
+    }
+
+    .loc-card:active {
+      transform: scale(0.98);
+    }
+
+    .loc-card.is-current {
+      background: var(--glass-card);
+    }
+
+    .loc-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .loc-card-num {
+      font-size: 13px;
+      line-height: 16px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+    }
+
+    .loc-card-badge {
+      font-size: 11px;
+      line-height: 14px;
+      color: var(--link);
+    }
+
+    .loc-card-title {
+      font-size: 16px;
+      line-height: 20px;
+      color: var(--ink);
+      letter-spacing: -0.4px;
+    }
+
+    .loc-card-desc {
+      font-size: 13px;
+      line-height: 17px;
+      color: var(--ink-muted);
+      letter-spacing: -0.2px;
+    }
+
+    /* Teleport transition curtain */
+    .teleport-flash {
+      position: fixed;
+      inset: 0;
+      background: var(--paper);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 40;
+      transition: opacity 280ms ease;
+    }
+
+    .teleport-flash.is-active {
+      opacity: 0.72;
+    }
+
+    /* Responsive adjustments matching reference breakpoints */
+    @media (max-width: 960px) {
+      .map-body {
+        grid-template-columns: 1fr;
+      }
+      .map-sidebar {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        max-height: 220px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .ctrl-btn {
+        width: 35px;
+        height: 35px;
+      }
+      .hud-top-left {
+        top: 12px;
+        left: 12px;
+      }
+      .hud-top-right {
+        top: 12px;
+        right: 12px;
+      }
+      .hud-mid-right {
+        right: 12px;
+      }
+      .hud-bottom-left {
+        bottom: 12px;
+        left: 12px;
+      }
+      .hud-bottom-right {
+        display: none;
+      }
+      .intro-card {
+        top: 60px;
+        min-height: 180px;
+        padding: 26px 20px;
+      }
+      .intro-title,
+      .intro-subtitle {
+        font-size: 21px;
+        line-height: 26px;
+      }
+      .map-overlay {
+        padding: 16px;
+      }
+      .map-title-group h2 {
+        font-size: 26px;
+        line-height: 32px;
+      }
+      .map-title-group p {
+        font-size: 15px;
+        line-height: 20px;
+      }
+      .map-sidebar {
+        grid-template-columns: 1fr;
+      }
+      .controls-popover {
+        right: 12px;
+        top: auto;
+        bottom: 72px;
+        transform: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  
+#action,#toast{position:fixed;left:50%;bottom:15%;transform:translateX(-50%);white-space:nowrap;z-index:12;pointer-events:auto}
+#toast{bottom:auto;top:8%;pointer-events:none}
+[hidden]{display:none!important}
+#filter{background:var(--glass-card);color:var(--ink);border:0;font:inherit;padding:10px 14px;margin:0 0 9px auto;width:min(286px,100%);border-radius:var(--radius-card)}
+.map-pin{padding:5px; min-width:17px;min-height:17px;justify-content:center;border-radius:22px;}
+.map-pin:hover,.map-pin:focus{z-index:6}
+/* Keep the hit area anchored on the actual roof, even with the tooltip open. */
+.map-pin span+span{display:none;pointer-events:none;position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);width:max-content;max-width:min(240px,54vw);white-space:normal;padding:6px 10px;border-radius:10px;background:var(--ink-black);color:var(--ink-white);font-size:12px;line-height:1.27}
+.map-pin[data-side=start] span+span{left:0;transform:none}
+.map-pin[data-side=end] span+span{left:auto;right:0;transform:none}
+.map-pin.near-top span+span{bottom:auto;top:calc(100% + 5px)}
+.map-pin:is(:hover,:focus-visible) span+span{display:block}
+.map-board{align-self:center}
+.map-sidebar{min-height:0}
+.loc-card{flex-shrink:0;font-family:inherit}
+.map-modal{height:auto}
+.hud.hidden>*:not(#toast){display:none}
+.locked .hud-top-left,.locked .hud-top-right,.locked .hud-bottom-right,.locked .hud-mid-right{opacity:0}
+.hud.locked .hud-bottom-left{opacity:0;transition:opacity .4s ease 3s}
+.hud.locked.announce .hud-bottom-left{opacity:1;transition:none}
+.controls-popover{max-height:77vh;max-height:77dvh;overflow:hidden;top:53%;overscroll-behavior:contain;display:flex;flex-direction:column;padding:12px 0}
+.controls-popover h3{display:flex;justify-content:space-between;align-items:center;padding:0 10px 0 20px;margin:0 0 6px}
+#btn-close-help{width:36px;height:36px;color:var(--ink);font:24px/1 sans-serif;background:transparent;border:0;border-radius:50%;cursor:pointer}
+#btn-close-help:hover,#btn-close-help:focus-visible{background:rgba(255,255,255,.46)}
+.controls-list{overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 8px;scrollbar-width:thin}
+@media(max-width:480px){.controls-popover{max-height:calc(100dvh - 146px);max-width:calc(100vw - 24px)}}
+.shortcut{width:100%;display:flex;align-items:center;justify-content:space-between;font:inherit;letter-spacing:inherit;color:inherit;background:transparent;border:0;text-align:left;cursor:pointer;padding:2px 4px;margin:0 -4px;border-radius:5px}
+.shortcut:hover,.shortcut:focus-visible{background:rgba(249,238,182,.72);outline:1px solid rgba(51,53,60,.13)}
+@media(pointer:coarse){.shortcut{min-height:34px}.controls-list{gap:4px}}
+#btn-quality{width:auto;min-width:47px;padding-inline:12px;color:#16394a;font-weight:600}
+@media(pointer:fine) and (min-width:620px){
+ #btn-quality::before{content:'Графика';font-weight:400;margin-right:8px}
+}
+.controls-popover{width:308px;background:#eff7f4f5;color:#16394a;z-index:21}
+.controls-popover h3{font-weight:600;color:inherit}
+.controls-list li[hidden]{display:none}
+.graphics{flex:none;text-align:left;color:#16394a;font:600 14px/1.3 "Segoe UI",sans-serif;margin:0 0 17px}
+.controls-popover .graphics{margin:0 20px 11px;padding-bottom:13px;border-bottom:1px solid #16394a28}
+.graphics-title{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.graphics-title small{margin-left:auto;color:#38616b;font-size:13px;font-weight:400}
+.graphics-title kbd{font:600 12px/18px "Segoe UI",sans-serif;border:1px solid #16394a47;border-radius:4px;padding-inline:5px}
+.graphics-options{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:3px;padding:3px;border-radius:12px;background:#16394a14}
+.graphics .graphics-options button,#net-room .graphics-options button{
+ min-height:36px;margin:0;padding:2px;border:0;border-radius:9px;
+ font:inherit;cursor:pointer;color:#22525a;background:transparent
+}
+.graphics .graphics-options button:hover,#net-room .graphics-options button:hover{background:#ffffff9e}
+.graphics .graphics-options button[aria-pressed=true],#net-room .graphics-options button[aria-pressed=true]{background:#19645e;color:white}
+.graphics-options button:focus-visible{outline:2px solid #173c42;outline-offset:2px}
+#net-room .graphics-title kbd{display:none}
+@media(pointer:coarse){
+ .hud #btn-quality{width:53px;padding:0 6px;min-width:0;color:var(--paper)}
+ .graphics-title kbd{display:none}
+ .graphics .graphics-options button,#net-room .graphics-options button{min-height:44px}
+}
+@media(max-width:460px) and (pointer:fine){
+ .hud-top-right{gap:5px}
+}
+@media(max-width:760px){.controls-popover{top:auto;bottom:74px;right:12px}.hud-mid-right{top:42%}}
+#walk-stage{touch-action:none}
+#toast{max-width:min(92vw,680px);white-space:normal;height:auto;line-height:1.32;text-align:center}
+#walk-stage::after{content:'Собираем лагерь…';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:white;pointer-events:none}
+.ready #walk-stage::after{display:none}
+@media(max-width:960px){.map-sidebar{display:grid;grid-template-columns:repeat(2,1fr);max-height:34vh}.map-board{max-height:36vh}.map-modal{max-height:93dvh}.map-header{margin-bottom:6px}.map-title-group p{display:none}#filter{margin-left:0}.map-body{gap:9px}.map-pin{min-width:11px;min-height:11px;padding:2px}.map-close-btn{white-space:nowrap}.map-overlay{padding:12px}.controls-popover{max-height:64dvh}.controls-popover.is-open{z-index:20}.loc-card-top{display:none}.loc-card{padding:9px 10px}}
+@media(max-height:540px) and (orientation:landscape){.map-body{grid-template-columns:1fr 235px}.map-board,.map-sidebar{max-height:55dvh}.map-sidebar{display:flex}.map-title-group p{display:none}}
+.sheets{display:flex;gap:13px;margin-top:7px;font-size:16px}
+.sheets button{color:#4b6171;font:inherit;cursor:pointer;background:transparent;border:0;border-bottom:2px solid transparent;padding:2px 0}
+.sheets button[aria-pressed=true]{color:#183a4d;border-color:#28566f}
+.sheets button:hover{color:#21304f}
+.map-board[data-layer="1"] .map-board-wash{display:none}
+.map-board:not([data-layer="0"]) #map-forest{display:none}
+.map-board[data-layer="1"] #guide-line{stroke:#ffd76f}
+@media(max-width:760px){.sheets{font-size:14px;gap:9px}.map-header{gap:5px}.map-close-btn{padding:0 12px}.map-title-group h2{font-size:22px;line-height:25px}}
+@media(max-width:490px){.map-close-btn .kbd{display:none}.map-close-btn{padding:0 10px;font-size:13px}.map-title-group h2{font-size:20px;line-height:24px}.map-modal{gap:8px}.sheets{font-size:13px;margin-top:5px}}
+@media(max-height:540px) and (orientation:landscape){.map-modal{gap:3px}.map-title-group h2{display:none}.sheets{margin:0;font-size:16px}}
+.map-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 13px}
+.map-tools #filter{margin:0 0 0 auto;align-self:stretch}
+.map-tools button,.guide-stop{font:inherit;color:#1a3745;border:none;cursor:pointer}
+.map-tools button{background:#f4f3ecaa;padding:10px 15px;border-radius:8px}
+.map-tools button[aria-pressed=true]{background:#234256;color:#fff5db}
+.map-tools button:hover{outline:1px solid #23425666}
+.map-tools #btn-clear-route{color:#8b4132;background:transparent}
+.guide{position:absolute;z-index:6;top:2.9vh;left:50%;transform:translateX(-50%);border-radius:11px;display:flex;align-items:center;gap:12px;background:#102639d9;color:#fff8e2;max-width:min(64vw,622px);padding:6px 8px 6px 13px;font:16px/1.25 Calibri,Arial,sans-serif;pointer-events:auto;box-shadow:0 3px 10px #0d244125}
+.guide-stop{color:#fff8e2;background:none;font-size:21px;line-height:1;padding:4px 6px}
+#guide-distance{color:#ffdb7e;white-space:nowrap;font-variant-numeric:tabular-nums}
+#guide-main{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#guide-arrow{width:17px;height:20px;flex-shrink:0;fill:#ffdc80}
+.trail-overlay{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;overflow:hidden}
+@media(max-width:960px){.map-tools{margin-bottom:4px;gap:3px}.map-tools button{font-size:14px;padding:7px}.map-tools #filter{width:100%;padding:7px 12px}.guide{top:72px;max-width:90vw;font-size:15px;gap:8px;white-space:nowrap}.map-tools #btn-clear-route{font-size:12px}.map-tools{justify-content:center}}
+@media(max-height:540px) and (orientation:landscape){.map-tools #filter{width:206px}.guide{top:12px}}
+.touch-only,.touch-icon{display:none}
+@media (pointer:coarse){
+ body{overscroll-behavior:none}
+ #walk-stage{height:100dvh;-webkit-touch-callout:none}
+ .hud,.map-overlay{
+   --left:max(12px,env(safe-area-inset-left));--right:max(12px,env(safe-area-inset-right));
+   --top:max(10px,env(safe-area-inset-top));--foot:max(12px,env(safe-area-inset-bottom));
+   --lagoon:#102f40ce;--paper:#f5fbef;--sun:#ffdf89;
+   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+ }
+ .hud button,.map-overlay button{touch-action:manipulation}
+ .touch-only,.touch-icon{display:block}
+ .key-label,.hud .hud-bottom-right,.location-label,.location-dot{display:none}
+ .hud-top-left,.hud-top-right,.hud-mid-right,.hud-bottom-left{top:var(--top);bottom:auto;transform:none}
+ .hud-top-left{left:var(--left)}
+ .hud-top-right{right:calc(var(--right) + 50px);gap:6px}
+ .hud-mid-right{right:var(--right)}
+ .hud .ctrl-btn,.hud .location-pill,.hud #time-pill,.hud #toast{
+   background:var(--lagoon);color:var(--paper);font:600 14px/1.1 "Segoe UI",sans-serif;
+   backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:14px
+ }
+ .hud .ctrl-btn{height:44px;width:44px;min-width:44px;border:1px solid #ffffff42;padding:0}
+ .hud .ctrl-btn:active,.hud .ctrl-btn[aria-pressed=true]{color:#102f40;background:var(--sun)}
+ .hud .speaker-icon{color:inherit;width:21px;height:21px}
+ .touch-icon{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ .hud-bottom-left{left:calc(var(--left) + 6px + 44px);display:block;max-width:calc(100vw - var(--left) - var(--right) - 259px)}
+ .hud .location-pill{height:44px;padding:0 8px 15px;max-width:100%;width:100%}
+ .location-meta{min-width:0;display:block}
+ .hud .location-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;color:inherit}
+ .hud #time-pill{position:absolute;bottom:6px;left:10px;color:#cce8f2;font:12px/1 "Segoe UI",sans-serif;background:none;padding:0;pointer-events:none}
+ .hud .compass{position:fixed;top:calc(var(--top) + 55px);left:calc(var(--left) + 6px);width:32px;height:32px;background:var(--lagoon);border-radius:50%;justify-content:center;padding:0}
+ .compass-letter{display:none}
+ .compass-needle-wrap path{fill:var(--sun)}
+ .hud #toast{top:calc(var(--top) + 98px);max-width:92vw;white-space:normal;text-align:center}
+ .hud .guide{top:calc(var(--top) + 52px);max-width:calc(100vw - 108px);padding-block:0}
+ .guide-stop{min-width:38px;min-height:38px}
+ .hud #action{bottom:calc(var(--foot) + 10px);max-width:calc(100vw - 164px);height:auto;min-height:46px;white-space:normal;padding:6px 10px;font-size:14px;line-height:1.15}
+ #btn-run{position:absolute;bottom:calc(var(--foot) + 12px);right:calc(var(--right) + 8px);height:52px;width:52px;border-radius:50%;flex-direction:column;gap:1px;font-size:11px}
+ #stick{position:fixed;left:calc(var(--left) + 68px);top:calc(100% - var(--foot) - 87px);transform:translate(-50%,-50%);
+   pointer-events:none;width:112px;height:112px;border-radius:50%;background:#102f403d;border:2px solid #ffffffa3;box-shadow:0 1px 5px #06233444,inset 0 1px 6px #06233440}
+ #stick svg{display:block;width:100%;height:100%;stroke:#fff;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.5}
+ #thumb{position:absolute;left:50%;top:50%;margin:-21px;width:42px;height:42px;border-radius:50%;background:#f5fbefb3;border:2px solid white;box-shadow:0 2px 8px #102f4066}
+ #stick.held{background:#102f4066;border-color:#fff}
+ #stick.held #thumb{background:var(--sun)}
+ #look-hint{position:absolute;right:calc(var(--right) + 23px);bottom:calc(var(--foot) + 104px);text-align:center;font:600 13px/1.45 "Segoe UI",sans-serif;color:white;text-shadow:0 1px 4px #102f40,0 0 6px #102f40}
+ #look-hint svg{width:62px;height:20px;margin:auto;filter:drop-shadow(0 1px 2px #102f40)}
+ .hud .controls-popover{right:var(--right);top:calc(var(--top) + 50px);bottom:auto;transform:none;width:min(326px,92vw);max-height:calc(100dvh - var(--foot) - var(--top) - 54px);z-index:20;background:#eff7f4f7}
+ .controls-list li{font-size:15px;min-height:30px;flex-shrink:0}
+ .controls-list .shortcut,#btn-close-help{min-height:44px}
+ #sensitivity{width:45%;height:34px;accent-color:#216c71}
+ .map-overlay{padding:var(--top) var(--right) var(--foot) var(--left)}
+ .map-modal{max-height:100%}
+ .map-tools #filter{font-size:16px;-webkit-user-select:text;user-select:text}
+ .loc-card,.map-tools button,.map-close-btn{min-height:40px}
+ .loc-card{min-height:max-content;justify-content:center;padding:12px 10px}
+ .loc-card-title{font-size:15px;line-height:1.22}
+ .map-sidebar{grid-auto-rows:max-content;gap:6px}
+ .map-close-btn .kbd{display:none}
+ .sheets button{min-height:32px}
+ .shortcut:active{background:#cde5e2}
+ .shortcut:not([aria-pressed]) span:last-child{font-size:0}
+ .shortcut:not([aria-pressed]) span:last-child::after{content:'›';font:22px/1 sans-serif;color:#32656b}
+ @media(max-width:480px){
+   .hud #action{left:auto;right:calc(var(--right) + 70px);transform:none;max-width:calc(100vw - 217px);bottom:calc(var(--foot) + 8px)}
+   .sheets{gap:7px}
+ }
+ @media(max-width:359px){
+   .hud-top-right{gap:3px;right:calc(var(--right) + 45px)}
+   .hud .ctrl-btn{width:41px;min-width:41px}
+   .hud #btn-quality{width:46px;padding-inline:3px}
+   .hud-bottom-left{left:calc(var(--left) + 45px);max-width:calc(100vw - var(--left) - var(--right) - 228px)}
+   .hud .location-pill{padding-inline:5px;font-size:12px}
+   .hud #time-pill{left:5px}
+   .map-title-group h2{display:none}
+   .sheets{gap:5px;font-size:12px}
+   .map-tools button{font-size:13px}
+   .hud #action{max-width:calc(100vw - 108px);bottom:calc(var(--foot) + 160px);right:50%;transform:translateX(50%)}
+ }
+}
+</style>
+</head>
+<body>
+  <!-- Full-bleed interactive 3D Walk World -->
+  <main id="walk-stage" role="img" aria-label="Интерактивная 3D-прогулка от первого лица по пионерлагерю Совёнок">
+    <canvas id="walk-canvas"></canvas>
+  </main>
+  <div class="walk-haze" aria-hidden="true"></div>
+
+  <!-- HUD Layer -->
+  <div class="hud">
+    <!-- Top-Left: Map button (M) -->
+    <div class="hud-top-left">
+      <button id="btn-map" class="ctrl-btn" type="button" aria-label="Открыть карту лагеря (клавиша M)" title="Карта лагеря (M)"><span class="key-label">М</span><svg class="touch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg></button>
+    </div>
+
+    <!-- Top-Right: Sound & Time of day (S) -->
+    <div class="hud-top-right">
+      <button id="btn-quality" class="ctrl-btn" type="button" aria-label="Графика">Сред.</button>
+      <button id="btn-sound" class="ctrl-btn" type="button" aria-label="Включить или выключить звук леса" aria-pressed="false" title="Звук окружения">
+        <svg class="speaker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+          <path id="sound-wave-1" d="M15.5 8.5a5 5 0 0 1 0 7" opacity="0.35"></path>
+          <path id="sound-wave-2" d="M19 5a9.5 9.5 0 0 1 0 14" opacity="0.35"></path>
+        </svg>
+      </button>
+      <button id="btn-sky" class="ctrl-btn" type="button" aria-label="Сменить время суток (клавиша T)" title="Смена времени суток (T)"><span class="key-label">T</span><svg class="touch-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg></button>
+    </div>
+
+    <!-- Mid-Right: Controls help (K) & Live Compass -->
+    <div class="hud-mid-right">
+      <button id="btn-help" class="ctrl-btn" type="button" aria-label="Настройки и управление (клавиша K)" aria-expanded="false" aria-controls="controls-popover" title="Настройки и управление (K)"><span class="key-label">K</span><svg class="touch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button>
+      <div class="compass" aria-label="Компас">
+        <span class="compass-letter">N</span>
+        <div id="compass-needle" class="compass-needle-wrap">
+          <svg width="14" height="20" viewBox="0 0 16 22" fill="none" aria-hidden="true">
+            <path d="M8 1L12.5 11L8 21L3.5 11L8 1Z" fill="#3f6880"></path>
+            <line x1="8" y1="2.5" x2="8" y2="19.5" stroke="#c9d8e5" stroke-width="1.1"></line>
+          </svg>
+        </div>
+        <span class="compass-letter">S</span>
+      </div>
+    </div>
+
+    <div class="touch-only">
+      <div id="stick" aria-hidden="true"><svg viewBox="0 0 108 108"><path d="M47 14l7-6 7 6M47 94l7 6 7-6M14 47l-6 7 6 7M94 47l6 7-6 7"/></svg><div id="thumb"></div></div>
+      <div id="look-hint" aria-hidden="true"><svg class="touch-icon" viewBox="0 0 60 20"><path d="M3 10h54M11 3l-8 7 8 7M49 3l8 7-8 7"/></svg>Обзор</div>
+      <button id="btn-run" class="ctrl-btn" type="button" aria-pressed="false"><svg class="touch-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="16" cy="4" r="2"/><path d="M4 11l3-4 6 1 4 5h4M13 8l-4 7 6 2 1 5M9 15l-3 5H2"/></svg>Бег</button>
+    </div>
+    <!-- Controls Popover -->
+    <aside id="controls-popover" class="controls-popover" aria-label="Настройки и управление">
+      <h3>Настройки и управление<button id="btn-close-help" type="button" aria-label="Закрыть настройки">×</button></h3>
+      <div class="graphics" role="group" aria-label="Качество графики">
+        <div class="graphics-title">Графика <kbd>Q</kbd><small></small></div>
+        <div class="graphics-options">
+          <button type="button" data-quality="0">Эко</button>
+          <button type="button" data-quality="1">Среднее</button>
+          <button type="button" data-quality="2">HD</button>
+        </div>
+      </div>
+      <ul class="controls-list">
+        <li><span class="muted">Захват мыши</span><span>Клик / Esc</span></li>
+        <li><span class="muted">Вперёд и назад</span><span>W / S или ↑ / ↓</span></li>
+        <li><span class="muted">Шаг вбок</span><span>A / D</span></li>
+        <li><span class="muted">Поворот</span><span>← / →</span></li>
+        <li><span class="muted">Карта лагеря</span><span>M</span></li>
+        <li><span class="muted">Время суток</span><span>T</span></li>
+        <li><span class="muted">Гирлянды</span><span>P</span></li><li><span class="muted">Вариант сцены</span><span>B</span></li><li><span class="muted">Город за площадью</span><span>Y</span></li><li><span class="muted">Настройки</span><span>K</span></li>
+      <li><span class="muted">Бег</span><span>Shift</span></li><li><span class="muted">Убрать маршрут</span><span>R</span></li><li><span class="muted">Переход</span><span>E</span></li><li><span class="muted">Фонарь</span><span>F</span></li><li><span class="muted">Свет в здании</span><span>L</span></li><li><span class="muted">Скрыть интерфейс</span><span>H</span></li><li><span class="muted">Звук</span><span>V</span></li><li><span class="muted">Полный экран</span><span>Enter</span></li></ul>
+    </aside>
+
+    <div class="guide" id="guide" hidden><svg viewBox="0 0 20 24" id="guide-arrow" aria-hidden="true"><path d="M10 1 19.3 22 10 17 0.7 22Z"/></svg><span id="guide-main"></span><span id="guide-distance"></span><button id="btn-guide-stop" class="guide-stop" aria-label="Убрать маршрут" title="Убрать маршрут (R)">×</button></div>
+    <button id="action" class="btn-primary" hidden></button><div class="time-pill" id="toast" hidden></div>
+
+    <!-- Bottom-Left: Current Location & Time -->
+    <div class="hud-bottom-left">
+      <button id="location-pill" class="location-pill" type="button" aria-label="Текущая локация — открыть карту">
+        <span class="location-dot" aria-hidden="true"></span>
+        <span class="location-meta">
+          <span class="location-label">Локация</span>
+          <span id="current-loc-name" class="location-name">Ворота лагеря</span>
+        </span>
+      </button>
+      <div id="time-pill" class="time-pill">День</div>
+    </div>
+
+    <!-- Bottom-Right: Compact key hints -->
+    <div class="hud-bottom-right">
+      <div class="key-hint"><span class="kbd">Клик</span> Обзор</div>
+      <div class="key-hint"><span class="kbd">WASD</span> Шаг</div>
+      <div class="key-hint"><span class="kbd">M</span> Карта</div>
+      <div class="key-hint"><span class="kbd">Q</span> Графика</div>
+    </div>
+  </div>
+
+  <!-- Original Camp Map Overlay (M) -->
+  <div id="map-overlay" class="map-overlay" role="dialog" aria-modal="true" aria-labelledby="map-heading">
+    <div class="map-modal">
+      <header class="map-header">
+        <div class="map-title-group">
+          <h2 id="map-heading">Карта лагеря <span class="map-title-accent">«Совёнок»</span></h2>
+          <nav class="sheets" aria-label="Схемы местности"><button type="button" aria-pressed="true">Лагерь</button><button type="button" aria-pressed="false">Подземелье</button><button type="button" aria-pressed="false">Город</button></nav>
+        </div>
+        <button id="btn-close-map" class="map-close-btn" type="button">
+          <span>К прогулке</span>
+          <span class="kbd">M</span>
+        </button>
+      </header>
+
+      <div class="map-tools"><button type="button" id="btn-jump" aria-pressed="true">Перейти сразу</button><button type="button" id="btn-walk" aria-pressed="false">Пеший маршрут</button><button type="button" hidden id="btn-clear-route">Убрать путь</button>
+      <input type="search" id="filter" placeholder="Найти место или интерьер" aria-label="Поиск по локациям"></div><div class="map-body">
+        <div class="map-board" id="map-board">
+          <img
+            data-img="1"
+            class="map-board-img"
+            alt="Карта лагеря из Бесконечного лета"
+          >
+          <div class="map-board-wash" aria-hidden="true"></div>
+          
+
+          <!-- Dynamic pins container -->
+          <svg viewBox="0 0 1100 619" preserveAspectRatio="none" class="trail-overlay" aria-hidden="true">
+            <g id="map-forest">
+              <polyline id="map-lake-walk" fill="none" stroke="#fff6d7" stroke-width="4" stroke-dasharray="7 8" stroke-linecap="round" />
+              <path id="map-lake" fill="#c4d7e4" stroke="#eee6c3" stroke-width="3.6" stroke-linejoin="round" />
+            </g>
+            <polyline id="guide-line" fill="none" stroke="#9e492b" stroke-width="4.5" stroke-dasharray="4 7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <div id="map-pins"></div>
+
+          <!-- Live player dot -->
+          <div id="map-player-marker" class="map-player-marker" title="Вы здесь">
+            <span class="map-player-dot"></span>
+          </div>
+        </div>
+
+        <aside class="map-sidebar" id="map-sidebar" aria-label="Список локаций лагеря"></aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teleport flash -->
+  <div id="teleport-flash" class="teleport-flash" aria-hidden="true"></div>
+
+  <script>
+window.addEventListener('error',function(e){
+ if(!document.body.classList.contains('ready')){
+ document.body.classList.add('ready')
+ document.getElementById('walk-stage').textContent='Не удалось запустить 3D. Откройте файл в Chrome или Edge с включённым WebGL 2. '+e.message
+ }
+})
+</script><script>/*bundle*/</script></body></html>

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Отряд · Совёнок</title>
+<style>
+@font-face{font-family:Onest;src:url(ONESTCYR);font-weight:100 900;unicode-range:U+0400-052F}
+@font-face{font-family:Onest;src:url(ONESTLAT);font-weight:100 900}
+@font-face{font-family:Marck;src:url(MARCK)}
+*{box-sizing:border-box}
+:root{--sea:#102e3bed;--sun:#ffd680;--milk:#fff9e9;--gap:clamp(16px,2.15vw,38px)}
+body{margin:0;overflow:hidden;background:#1e454c;color:var(--milk);font:550 15px Onest,system-ui;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+#interface{opacity:0;pointer-events:none;position:fixed;inset:0;transition:opacity .2s}
+body.ready #interface{opacity:1}
+#interface::before,#interface::after{content:'';position:absolute;left:0;width:100%;height:23%;background:linear-gradient(#0a212ed1,transparent);z-index:-1}
+#interface::after{bottom:0;transform:rotate(180deg)}
+header,nav,button,.tools,.rail,footer,.choices{display:flex;align-items:center;justify-content:center}
+header{position:absolute;top:max(20px,env(safe-area-inset-top));inset-inline:var(--gap);height:52px}
+.brand{position:absolute;left:0;font:44px/1 Marck;text-shadow:0 2px 4px #09263b99;transform:rotate(-4deg);padding-right:14px}
+.brand svg{position:absolute;width:100%;height:21px;top:82%;left:0;color:var(--sun)}
+nav,.rail,.round,.tools,#cast button span,#note,.tag{background:var(--sea);border:1px solid #fff3;box-shadow:0 4px 16px #03152126;border-radius:30px}
+nav,.rail,.tools{padding:5px;gap:2px;pointer-events:auto}
+button{gap:7px;height:41px;padding:0 17px;color:inherit;background:none;border:0;font:inherit;white-space:nowrap;border-radius:25px;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}
+button:hover,.round:hover{background:#365667}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+button[aria-pressed=true]{background:var(--sun);color:#182f39}
+button:disabled{opacity:.4;cursor:default}
+.div{height:22px;width:1px;background:#fff4;margin:0 5px}
+.tools{position:absolute;right:0}
+.icon{width:41px;padding:0}
+#cast{position:absolute;top:49%;left:var(--gap);display:flex;flex-direction:column;align-items:start;gap:clamp(5px,1.1vh,14px);transform:translateY(-50%)}
+#cast button{padding:0;height:auto;gap:0;background:transparent;color:var(--milk);position:relative}
+#cast button span{display:flex;position:relative;align-items:center;justify-content:center;width:clamp(44px,7.25vh,68px);aspect-ratio:1;border-radius:50%;background:linear-gradient(140deg,#ecedcf,#86beb6);border:2px solid #fff9ec;z-index:1}
+#cast canvas{position:static;pointer-events:none;width:94%;height:94%}
+#cast b{position:absolute;left:72%;font-weight:630;font-size:14px;background:var(--sea);padding:5px 14px 5px 23px;border-radius:0 22px 22px 0;opacity:0;transform:translateX(-10px);transition:.18s}
+#cast button:hover b,#cast button:focus-visible b,#cast [aria-pressed=true] b{opacity:1;transform:none}
+#cast button[aria-pressed=true] span,#cast button:hover span{border-color:var(--sun);box-shadow:0 0 0 3px #102d3d}
+#cast button[aria-pressed=true] b{background:var(--sun);color:#183042}
+#cast #all span{background:var(--sea)}
+#cast #all svg{color:var(--milk);width:52%;height:52%}
+#cast #all[aria-pressed=true] span{background:var(--sun)}
+#cast #all[aria-pressed=true] svg{color:#183042}
+.rail{position:absolute;right:var(--gap);bottom:calc(50% + 8px);transform:translateY(50%);flex-direction:column;gap:3px}
+.rail .div{width:22px;height:1px;margin:3px}
+footer{position:absolute;bottom:max(23px,env(safe-area-inset-bottom));left:0;right:0;flex-direction:column;gap:10px}
+#hint{font-size:14px;text-align:center;text-shadow:0 2px 5px #071e2a,0 0 9px #142839}
+#note{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%);font-size:14px;padding:8px 16px;text-align:center}
+#note:empty,#tags:empty,[hidden]{display:none!important}
+#files .choices{gap:8px;flex-wrap:wrap}
+#files .choices button{position:static;background:var(--sun);color:#102e3b}
+#files .choices button:last-child{background:#295361;color:var(--milk)}
+#files .choices button:hover{box-shadow:inset 0 0 0 1px white}
+.tag{position:absolute;white-space:nowrap;font-size:14px;padding:6px 16px;transform:translate(-50%,-100%)}
+.tag:last-child{background:var(--sun);color:#173245}
+#programme{position:absolute;bottom:0;right:var(--gap);height:51px;padding:0 19px}
+#show{position:fixed;top:20px;right:var(--gap);opacity:.72}
+body.clear #interface{display:none}
+main{position:fixed;inset:0;display:grid;place-content:center;text-align:center;font-size:18px}
+main strong{font:58px Marck;color:var(--sun)}
+body.ready main{display:none}
+dialog{width:min(92vw,480px);background:#133543;color:var(--milk);border:1px solid #e4eee151;border-radius:22px;padding:24px 30px;line-height:1.5;user-select:text}
+dialog::backdrop{background:#071c2888;backdrop-filter:blur(5px)}
+dialog button{position:absolute;right:12px;top:12px}
+dialog h1{margin:0 0 14px;font:38px Marck;color:var(--sun)}
+dialog p{margin:12px 0}dialog strong{color:var(--sun)}
+@media(max-width:1100px){
+ :root{--gap:14px}button{padding:0 12px;font-size:14px}.brand{font-size:36px}
+ #programme{width:50px;padding:0}#programme span,.tools span{display:none}
+}
+@media(max-width:850px){
+ .brand{display:none}header{justify-content:space-between;top:10px}
+ .tools{position:static}footer{bottom:max(12px,env(safe-area-inset-bottom))}
+ button{height:36px;padding:0 10px;font-size:13px}.icon{width:36px}
+ #programme{width:46px;height:46px}.rail{gap:1px}
+}
+@media(max-width:670px) and (orientation:portrait){
+ :root{--gap:10px}
+ header{height:auto;flex-direction:column-reverse;gap:11px;top:max(env(safe-area-inset-top),11px)}
+ .brand{display:block;top:5px;font-size:33px}
+ .tools{align-self:end}.tools button{width:32px;padding:0}.tools .div{display:none}
+ #cast{top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 60px);left:50%;transform:translateX(-50%);flex-direction:row;gap:1.25vw}
+ #cast b{display:none}
+ #cast button span{width:min(12vw,57px)}
+ footer{bottom:max(12px,env(safe-area-inset-bottom));gap:0}
+ #hint{position:absolute;bottom:calc(66px + min(12vw,57px));font-size:12px;max-width:94%}
+ nav{gap:0;padding:4px}
+ nav button{font-size:clamp(11px,3.48vw,14px);padding:0 2.65vw;gap:4px}
+ footer nav [data-act] svg{display:none}
+ .rail{padding:3px;top:calc(max(env(safe-area-inset-top),11px) + 112px);bottom:auto;right:50%;transform:translateX(50%);flex-direction:row}
+ .rail .div{height:22px;width:1px;margin:0 3px}
+ .rail button{width:33px}
+ #programme{position:fixed;bottom:auto;top:calc(max(env(safe-area-inset-top),11px) + 112px);width:41px;height:41px}
+ .tag{font-size:12px;padding:4px 9px}
+ #note{width:max-content;max-width:95vw;font-size:13px;top:calc(100% + 58px)}
+ .div{margin:0 3px}
+ .icon{width:9vw}
+}
+@media(max-height:575px) and (orientation:landscape){
+ :root{--gap:9px}header{height:38px;top:7px}button{height:30px;padding:0 10px;font-size:12px}
+ nav,.tools,.rail{padding:3px;gap:1px}#cast button span{width:min(8.6vh,40px)}
+ .icon{width:32px}button svg{height:18px;width:18px}
+ #cast{gap:1vh;top:50%}#cast b,#hint,.brand,.tools span,#programme span{display:none}
+ .rail{bottom:50%}#programme{width:38px;height:38px}
+ footer{bottom:7px}.tag{font-size:11px;padding:4px 9px}
+ #note{font-size:12px;top:calc(100% + 4px);padding:5px 9px}
+}
+@media(max-width:365px){
+ .brand{font-size:28px}.rail{right:55%}
+ .tools button{width:29px}
+ nav button{padding-inline:2vw}
+}
+#heroes{position:absolute;bottom:0;left:var(--gap);height:51px;color:var(--sun)}
+#cast b{white-space:nowrap}
+@media(max-width:1100px){#heroes{width:50px;padding:0}#heroes span{display:none}}
+@media(max-width:850px){#heroes{width:46px;height:46px}}
+@media(max-width:670px) and (orientation:portrait){#heroes{position:fixed;bottom:auto;top:calc(max(env(safe-area-inset-top),11px) + 112px);width:41px;height:41px}}
+@media(max-height:575px) and (orientation:landscape){#heroes{width:38px;height:38px}}
+@media(max-width:365px){.rail{right:50%}.rail button{width:29px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Площадь. Тяните за персонажа для перемещения, за фон для поворота камеры."></canvas>
+<main><strong>Совёнок</strong>Собираем отряд…</main>
+<div id="interface">
+<header>
+<div class="brand">Совёнок<svg viewBox="0 0 161 24" fill="none"><path d="M4 7 Q91 -2 153 9 Q76 6 37 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+<nav id="styles" aria-label="Вариант персонажей">
+<button data-style="0" title="Исходные модели с площади">3D</button>
+<button data-style="1" title="Прежнее тело и рисованная голова">Гибрид</button>
+<button data-style="2" title="Рисованные голова и форма на объёмном каркасе">2,5D</button>
+<i class="div"></i>
+<button id="compare" data-icon="compare">Сравнить</button>
+</nav>
+<div class="tools">
+<button id="light" title="Сменить освещение (T)"></button>
+<i class="div"></i>
+<button id="pause" class="icon" title="Пауза (пробел)"></button>
+<button id="file" class="icon" data-icon="file" title="Сохранить или открыть расстановку"></button>
+<button id="help" class="icon" data-icon="help" title="Управление"></button>
+<button id="hide" class="icon" data-icon="hide" title="Скрыть меню (H)"></button>
+</div>
+<div id="note" role="status"></div>
+</header>
+<div id="cast" role="group" aria-label="Выбор персонажа"><button id="all" title="Показать весь отряд (0)"><span data-icon="all"></span><b>Отряд</b></button></div>
+<div id="tags"></div>
+<div class="rail">
+<button class="icon" id="closer" data-icon="plus" title="Приблизить"></button>
+<button class="icon" id="further" data-icon="minus" title="Отдалить"></button>
+<i class="div"></i>
+<button class="icon" id="focus" data-icon="focus" title="В полный рост (F)"></button>
+<button class="icon" id="portrait" data-icon="portrait" title="Портрет (Z)"></button>
+<button class="icon" id="undo" data-icon="undo" title="Отменить перемещение"></button>
+<button class="icon" id="reset" data-icon="reset" title="Исходная расстановка (R)"></button>
+</div>
+<footer>
+<div id="hint"></div>
+<nav id="actions" aria-label="Поза и направление">
+<button id="left" class="icon" data-icon="left" title="Повернуть влево"></button>
+<i class="div"></i>
+<button data-act="stand" data-icon="stand">Стоять</button>
+<button data-act="walk" data-icon="walk">Идти</button>
+<button data-act="sit" data-icon="sit">Сесть</button>
+<button data-act="wave" data-icon="wave">Махать</button>
+<i class="div"></i>
+<button id="right" class="icon" data-icon="right" title="Повернуть вправо"></button>
+</nav>
+<button id="heroes" class="round" data-icon="all" title="Персонажи (J)"><span>Персонажи</span></button>
+<button id="programme" class="round" data-icon="play" title="Прогулка, альбом и игра в мяч"><span>Оживить</span></button>
+</footer>
+</div>
+<button id="show" hidden class="round icon" data-icon="show" title="Вернуть меню (H)"></button>
+<dialog>
+<button id="close" class="icon" data-icon="close" title="Закрыть"></button>
+<h1>Поставить сцену</h1>
+<p><strong>Персонажи</strong> или J открывают все портреты. Выберите место и героя для него. Клавиши [ и ] листают героев в выбранной позе.</p>
+<p><strong>Выберите пионера</strong> на площади или на портрете. Перетащите его на дорожку или лавочку. Кнопка «Сесть» сама найдёт свободное место. Стрелки поворачивают фигуру. В режиме «Отряд» команды действуют на всех.</p>
+<p><strong>Камера</strong> вращается за фон. Колесо и щипок меняют масштаб. Двойной щелчок приближает героя. Щёлкните по свободной плитке, чтобы сместить центр обзора.</p>
+<p><strong>Сравнить</strong> показывает прежнюю модель, ту же фигуру с рисованной головой и вариант с рисованной формой. Поза и поворот общие. Выбор стиля вернёт отряд.</p>
+<p><strong>Оживить</strong> включает три сценки с площади. Для перехода между парами нажмите на портрет. Повторное нажатие на кнопку сценок вернёт расстановку.</p>
+<p>1–6 выбирают героя, 0 показывает отряд, C сравнивает, Z приближает лицо, T меняет свет. Пробел ставит на паузу, H скрывает меню. Ctrl+Z отменяет последнее действие.</p>
+</dialog>
+<dialog id="files">
+<button id="done" class="icon" data-icon="close" title="Закрыть"></button>
+<h1>Расстановка</h1>
+<p>Сохраните места, повороты и позы всех шестерых на площади. Файл JSON можно открыть здесь же. Сценки и сравнение на расстановку не влияют.</p>
+<div class="choices"><button id="save">Скачать файл</button><button id="load">Открыть файл</button></div>
+<input type="file" id="source" accept=".json,application/json" hidden>
+</dialog>
+<script>/*bundle*/</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Совёнок · Ракурсы</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#123539;color:#fff9e0;text-align:center;font:16px system-ui;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
+header,footer{padding:12px}main{background:radial-gradient(ellipse at 50% 48%,#fff9e6,#accdc2);overflow:hidden;position:relative;touch-action:none;cursor:grab}canvas{position:absolute;inset:0;width:100%;height:100%}
+button,select{font:600 16px system-ui;color:inherit;border:1px solid #78a395;background:#204849;border-radius:14px;padding:10px 14px;cursor:pointer}button:active{background:#577}select{max-width:62vw}output{display:inline-block;min-width:10em}small{color:#b8d8ca;display:block;margin-top:8px}
+</style>
+<header><button id="prev" aria-label="Предыдущий герой">‹</button> <select aria-label="Герой"></select> <button id="next" aria-label="Следующий герой">›</button></header>
+<main><canvas></canvas></main>
+<footer><button id="left" aria-label="Повернуть влево">↶</button><output></output><button id="right" aria-label="Повернуть вправо">↷</button><small>Проведи по рисунку или нажимай стрелки</small></footer>
+<script>
+const sheets=/*sheets*/,menu=document.querySelector('select'),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),img=new Image()
+let a=0,start=null,base=0
+sheets.forEach((s,i)=>menu.add(new Option(s.name,i)))
+function render(){
+ if(!img.naturalWidth)return
+ const w=canvas.width=Math.round(canvas.clientWidth*devicePixelRatio),h=canvas.height=Math.round(canvas.clientHeight*devicePixelRatio)
+ const d=Math.min(a,8-a),[foot,span,bottom]=sheets[menu.value].cells[d]
+ const height=Math.min(h*.91,w*1.85)/span,width=height*512/896
+ ctx.translate(w/2,h*.5+height*span*.5);ctx.scale(a>4?-1:1,1)
+ ctx.drawImage(img,d%3*512,Math.floor(d/3)*896,512,896,-foot*width,-bottom*height,width,height)
+ document.querySelector('output').value=['Спереди','В три четверти','Профиль','Со спины ¾','Со спины'][d]+' · '+a*45+'°'
+}
+function turn(n){a=(n%8+8)%8;render()}
+function pick(n){menu.selectedIndex=(menu.selectedIndex+n+sheets.length)%sheets.length;img.src=sheets[menu.value].hd}
+img.onload=render;menu.onchange=()=>pick(0);onresize=render
+prev.onclick=()=>pick(-1);next.onclick=()=>pick(1);left.onclick=()=>turn(a-1);right.onclick=()=>turn(a+1)
+canvas.onpointerdown=e=>{start=e.clientX;base=a;canvas.setPointerCapture(e.pointerId)}
+canvas.onpointermove=e=>{if(start!==null)turn(base+Math.round((e.clientX-start)/48))}
+canvas.onlostpointercapture=()=>start=null
+onkeydown=e=>{if(e.target===menu)return;const fn={ArrowLeft:left,ArrowRight:right,ArrowUp:prev,ArrowDown:next}[e.key];if(fn){e.preventDefault();fn.click()}}
+pick(0)
+</script></html>

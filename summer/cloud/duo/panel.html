@@ -1,0 +1,20 @@
+<button id="duo-button" type="button" aria-haspopup="dialog" title="Прогулка вдвоём · приглашение">
+ <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+  <circle cx="9" cy="7" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 4a3.5 3.5 0 0 1 0 7m2 3q4 1 4 6"/>
+ </svg>
+ <span id="duo-label">Подключение…</span><span id="duo-dir" hidden>↑</span>
+</button>
+<dialog id="duo-panel" aria-labelledby="duo-title">
+ <button type="button" id="duo-close" aria-label="Закрыть">×</button>
+ <small>СОВЁНОК &nbsp; / &nbsp; WI-FI</small>
+ <h2 id="duo-title">Прогулка вдвоём</h2>
+ <p id="duo-status" role="status"></p>
+ <section id="duo-share">
+  <img src="./invite.svg" alt="QR-код для подключения второго игрока" width="180" height="180">
+  <p>Откройте ссылку или отсканируйте код на другом устройстве в той же сети Wi-Fi.</p>
+  <input id="duo-url" aria-label="Ссылка на комнату" readonly>
+  <button id="duo-copy" type="button">Скопировать ссылку</button>
+ </section>
+ <button id="duo-meet" type="button" hidden>К другу</button>
+ <button id="duo-retry" type="button" hidden>Попробовать снова</button>
+</dialog>

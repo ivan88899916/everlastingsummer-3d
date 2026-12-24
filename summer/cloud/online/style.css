@@ -1,0 +1,116 @@
+#net-open,#net-room{font:600 15px/1.35 "Segoe UI",sans-serif;pointer-events:auto}
+#net-open{position:absolute;top:19px;left:76px;display:flex;align-items:center;gap:8px;height:42px;padding:0 15px;border:1px solid #ffffff4d;border-radius:22px;background:#123745e8;color:#fffbe9;cursor:pointer;box-shadow:0 3px 14px #102f4026}
+#net-open svg{color:#ffdf89}
+.locked #net-open{opacity:0;pointer-events:none}
+#net-room{box-sizing:border-box;width:min(385px,92vw);max-height:92dvh;margin:auto;padding:27px 25px 19px;border:none;border-radius:20px;background:#fff9e9;color:#16394a;text-align:center;box-shadow:0 15px 70px #102f4055;overscroll-behavior:contain}
+#net-room::backdrop{background:#102f4059}
+#net-room h2{font:700 26px/1.15 Georgia,serif;margin:8px 0 18px}
+#net-room>small{font-size:11px;letter-spacing:2px;color:#317273}
+#net-room p{margin:11px 0 4px;color:#38616b;font-weight:400;font-size:14px}
+#net-form label{display:block;text-align:left;font-size:14px}
+#net-name{box-sizing:border-box;width:100%;padding:12px;margin-top:7px;border-radius:10px;background:#fffcf4;border:1px solid #16394a52;color:#16394a;font-size:16px;user-select:text;-webkit-user-select:text}
+#net-room button{border:none;border-radius:11px;font:inherit;color:white;background:#19645e;padding:12px;width:100%;margin-top:10px;cursor:pointer}
+#net-room button:hover,#net-open:hover{filter:brightness(1.12)}
+#net-room button:disabled{opacity:.65;cursor:default}
+#net-room #net-close{position:absolute;top:4px;right:4px;width:42px;height:42px;font-size:26px;line-height:1;background:none;color:#16394a;margin:0;padding:0}
+#net-list{overflow-y:auto;max-height:47dvh;overscroll-behavior:contain;margin-top:12px;touch-action:pan-y}
+#net-list>div{display:flex;align-items:center;gap:8px;text-align:left;padding:7px 2px;border-top:1px solid #16394a28}
+#net-list span{flex:1;min-width:0;overflow-wrap:anywhere}
+#net-list i{flex:none;border-radius:50%;height:12px;width:12px}
+#net-list #net-self{font-weight:700}
+#net-list button{flex:none;width:auto;margin:0 0 0 auto;padding:7px 9px;font-size:13px;background:#deece3;color:#154d47}
+#net-list .net-mute{margin:0;background:transparent;color:#375867;padding:7px 3px}
+#net-list .net-mute[aria-pressed=true]{color:#974529}
+#net-list .net-managed{flex-wrap:wrap;padding:10px 0}
+#net-list .net-actions,#net-confirm>div{display:flex;gap:8px;width:100%}
+#net-list .net-actions button{flex:1;margin:0;min-height:39px;padding:6px}
+#net-list .net-actions .net-lead{flex:1.8}
+#net-list .net-actions .net-remove{color:#913625;background:#fbe4d9}
+#net-room #net-reclaim{margin:5px 0 10px;background:#ffe09a;color:#173c42}
+#net-room #net-confirm{margin:12px 0 0;padding:16px;background:#f7ece0;border-radius:12px;overflow-wrap:anywhere}
+#net-room #net-cancel{color:#154d47;background:#deece3}
+#net-room #net-kick{background:#9c3f2d}
+#net-room #net-solo{margin:0 0 17px;color:#173c42;background:#ffe09a}
+#net-room #net-heading{margin-bottom:16px}
+#net-room:has(#net-members:not([hidden])) .graphics{display:none}
+@media(max-height:550px) and (min-width:640px){
+ #net-room[open]:has(#net-form:not([hidden])):has(#net-members[hidden]){
+  display:grid;width:min(710px,94vw);padding:22px 26px;grid-template-columns:1fr 1fr;
+  column-gap:26px;align-content:center
+ }
+ #net-room .graphics,#net-room #net-solo,#net-room #net-heading,#net-room>small{grid-column:1}
+ #net-room #net-form{grid-column:2;grid-row:1/5;padding-top:0;align-self:center;border:none}
+ #net-room #net-status{grid-column:1/-1;margin-top:0}
+}
+#net-pause{background:#f6ebcf;border-radius:14px;margin-bottom:12px;padding:14px}
+#net-room #net-pause p{margin:10px 0 2px}
+#net-clock{font-size:24px;font-variant-numeric:tabular-nums;color:#19645e}
+#net-room #net-rate{font-size:13px;margin-top:4px}
+#net-open[data-paused]{font-variant-numeric:tabular-nums}
+#net-form{border-top:1px solid #16394a29;padding-top:15px}
+#net-room #net-owner{background:#e0ede2;border-radius:10px;margin:0 0 12px;padding:10px;color:#164e46}
+.net-pin{position:absolute;transform:translate(-50%,-50%);width:12px;height:12px;border:2px solid white;box-shadow:0 1px 4px #102f4080;border-radius:50%;z-index:5;}
+.net-pin:hover:after{content:attr(data-nick);position:absolute;bottom:15px;left:50%;transform:translateX(-50%);padding:3px 7px;white-space:nowrap;background:#153745;color:white;border-radius:7px;font:600 14px "Segoe UI"}
+#chat-open,#chat-preview,#chat-panel{font:15px/1.4 "Segoe UI",Arial,sans-serif;color:#fff9e9;background:#102f40ed;border:1px solid #ffffff40;box-shadow:0 5px 24px #061f3438}
+#chat-open{pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:8px;position:absolute;left:22px;bottom:88px;height:42px;border-radius:22px;font-weight:600;padding:0 13px}
+#chat-open svg{color:#ffdf89}
+#chat-open kbd{font:600 12px/18px "Segoe UI",sans-serif;border:1px solid #c4d9dd85;border-radius:4px;padding:0 5px}
+#chat-open b,#chat-panel b{display:inline-block;min-width:20px;border-radius:12px;padding:0 5px;text-align:center;background:#ffdf89;color:#102f40;font:700 12px/20px "Segoe UI",sans-serif}
+#chat-panel b{margin-left:5px}
+#chat-preview{position:absolute;left:22px;bottom:138px;border-radius:12px;max-width:min(370px,72vw);padding:8px 13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chat-preview strong{color:#ffdf89;margin-right:5px}
+.hud:has(#net-room[open]) #chat-preview,.hud:has(#chat-panel[open]) #chat-open{visibility:hidden}
+#chat-panel{
+ --foot-gap:82px;--available:calc(var(--view-height,100dvh) - var(--foot-gap) - 12px);
+ position:fixed;inset:auto;left:var(--left,22px);top:calc(var(--view-top,0px) + var(--view-height,100dvh) - var(--foot-gap));
+ transform:translateY(-100%);width:min(392px,calc(100vw - var(--left,22px) - var(--right,22px)));
+ max-width:none;height:min(350px,var(--available));max-height:none;margin:0;border-radius:18px;
+ pointer-events:auto;overflow:hidden;overscroll-behavior:contain;box-shadow:0 12px 48px #061f344d;
+ background:#0c2b3bef;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)
+}
+#chat-panel[open]{display:flex;flex-direction:column}
+#chat-panel::backdrop{background:#031f300d}
+#chat-panel button{font:inherit;font-weight:600;cursor:pointer;border:0;background:none;color:inherit}
+#chat-panel :focus-visible,#chat-open:focus-visible{outline:2px solid #ffdf89;outline-offset:-3px}
+#chat-panel header{display:flex;align-items:stretch;border-bottom:1px solid #ffffff2b;padding:0 6px;min-height:48px}
+#chat-panel header button{padding:0 11px;position:relative;font-size:15px;color:#d0e2e8}
+#chat-panel header button[aria-pressed=true]{color:#ffdf89}
+#chat-panel header button[aria-pressed=true]::after{content:"";position:absolute;bottom:-1px;left:10px;right:10px;height:3px;background:#ffdf89;border-radius:3px}
+#chat-panel header span{font-size:12px;font-weight:500}
+#chat-panel #chat-close{font:26px/1 Arial,sans-serif;width:42px;margin-left:auto}
+#chat-panel header button:hover,#chat-open:hover{color:white;background:#285166}
+#chat-log{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#acc4cc66 transparent;overscroll-behavior:contain;touch-action:pan-y;padding:8px 16px;user-select:text;-webkit-user-select:text}
+#chat-log>div{padding:5px 0;overflow-wrap:anywhere}
+#chat-log strong{display:inline-block;margin-right:8px;color:#ffdf89;font-size:14px}
+#chat-log strong::before{display:inline-block;content:"";width:9px;height:9px;margin-right:7px;border-radius:50%;background:var(--player);box-shadow:0 0 0 1px #ffffff33}
+#chat-log time{float:right;font-size:11px;font-variant-numeric:tabular-nums;color:#b0ccd3;padding:3px 0 1px 10px}
+#chat-empty{position:absolute;inset:50px 20px 86px;display:grid;place-items:center;text-align:center;color:#cee2e6;font-size:14px;pointer-events:none;overflow:hidden}
+#chat-form{margin:2px 11px 0;display:flex;align-items:center;gap:6px}
+#chat-input{flex:1;min-width:0;border-radius:12px;color:#fff9e9;background:#ffffff12;border:1px solid #badde44a;height:44px;padding:0 12px;font:16px "Segoe UI",sans-serif;user-select:text;-webkit-user-select:text}
+#chat-input::placeholder{color:#bbd1d9}
+#chat-panel #chat-send{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#ffdf89;color:#102f40}
+#chat-panel #chat-send:disabled{background:#ffffff14;color:#a2bcc5;cursor:default}
+#chat-panel #chat-send:focus-visible{outline-color:#124554}
+#chat-panel footer{display:flex;justify-content:space-between;gap:5px;color:#bbd1d9;font-size:12px;padding:6px 15px 10px}
+#chat-hint.warning{color:#ffdf89}
+#chat-length{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(pointer:coarse){
+ #net-tools{position:absolute;top:calc(var(--top) + 53px);right:var(--right);display:flex;align-items:center;gap:7px}
+ #net-open,#chat-open{position:relative;inset:auto;height:40px;font-size:13px;padding:0 11px}
+ #chat-open kbd{display:none}
+ .hud:has(.guide:not([hidden])) #net-tools{top:calc(var(--top) + 103px)}
+ #chat-preview{left:var(--left);bottom:calc(var(--foot) + 165px);max-width:calc(100vw - var(--left) - var(--right))}
+ #chat-panel{--foot-gap:var(--foot);height:min(380px,var(--available))}
+ .hud:has(#chat-panel[open])>:not(#chat-panel){visibility:hidden}
+}
+@media(max-height:480px){#chat-panel{--foot-gap:var(--foot,10px)}}
+#chat-panel.compact{--foot-gap:4px}
+#chat-panel.compact header{min-height:36px}
+#chat-panel.compact #chat-empty,#chat-panel.compact footer:has(#chat-hint:not(.warning)){display:none}
+#chat-panel.compact #chat-form{margin:3px 7px 6px}
+#chat-panel.compact #chat-log{padding-block:0}
+@media(max-width:370px){
+ #chat-panel header button{padding-inline:6px;font-size:14px}
+ #chat-panel footer{font-size:11px}
+ #net-room{padding-inline:14px}
+}

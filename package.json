@@ -1,0 +1,25 @@
+{
+  "name": "everlastingsummer-3d",
+  "version": "3.0.0",
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "sharp": "0.35.6",
+    "three": "0.180.0"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node summer/build.mjs",
+    "build:pages": "node summer/build.mjs --pages",
+    "build:atelier": "node summer/atelier/build.mjs",
+    "build:duo": "node summer/cloud/build.mjs --duo",
+    "build:online": "node summer/cloud/build.mjs --online",
+    "start": "node summer/serve.mjs",
+    "start:duo": "npm --prefix summer/cloud run start:duo",
+    "start:online": "npm --prefix summer/cloud run start:online",
+    "build:all": "npm run build && npm run build:pages && npm run build:atelier && npm run build:duo && npm run build:online",
+    "dev": "npm run build && npm start",
+    "test": "node --test tests/project.test.mjs",
+    "check": "npm test && npm run build:all && node --test tests/outputs.test.mjs"
+  }
+}

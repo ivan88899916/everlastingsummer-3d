@@ -1,0 +1,17 @@
+{
+  "scripts": {
+    "build:online": "node build.mjs --online",
+    "start:online": "node build.mjs --online && wrangler dev --local --ip 127.0.0.1 --port 8793",
+    "build:duo": "node build.mjs --duo",
+    "start:duo": "node build.mjs --duo && node duo/start.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
+  },
+  "dependencies": {
+    "qrcode-terminal": "0.12.0",
+    "ws": "8.23.1"
+  },
+  "private": true,
+  "type": "module"
+}

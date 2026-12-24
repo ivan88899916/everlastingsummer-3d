@@ -1,0 +1,55 @@
+<div id="net-tools">
+ <button type="button" id="chat-open" hidden aria-haspopup="dialog" aria-label="Открыть чат" aria-keyshortcuts="C">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.5a4 4 0 0 1-4 4h-6l-5.5 4v-4.4a4 4 0 0 1-2-3.6v-6a4 4 0 0 1 4-4h9.5a4 4 0 0 1 4 4zM7.5 9h8M7.5 12.5h4.5"/></svg>
+  <span>Чат</span><kbd>C</kbd><b id="chat-unread" hidden></b>
+ </button>
+ <button type="button" id="net-open" aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="7" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 4a3.5 3.5 0 0 1 0 7m2 3q4 1 4 6"/></svg><span id="net-count">Войти</span></button>
+</div>
+<div id="chat-preview" hidden></div>
+<dialog id="chat-panel" aria-label="Чат лагеря">
+ <header>
+  <button id="chat-camp" type="button" aria-pressed="true">Лагерь<b hidden></b></button>
+  <button id="chat-near" type="button" aria-pressed="false">Рядом <span>15 м</span><b hidden></b></button>
+  <button id="chat-close" type="button" aria-label="Закрыть чат">×</button>
+ </header>
+ <div id="chat-log" role="log" aria-label="Сообщения" tabindex="0"></div>
+ <p id="chat-empty"></p>
+ <form id="chat-form">
+  <input id="chat-input" type="text" autocomplete="off" maxlength="160" enterkeyhint="send" aria-label="Сообщение" autofocus>
+  <button id="chat-send" type="submit" aria-label="Отправить" disabled>
+   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 4 18 8-18 8 3-8zM6 12h14"/></svg>
+  </button>
+ </form>
+ <footer><span id="chat-hint" role="status"></span><span id="chat-length"></span></footer>
+</dialog>
+<dialog id="net-room" aria-labelledby="net-heading">
+ <button id="net-close" type="button" aria-label="Закрыть" hidden>×</button>
+ <small>СОВЁНОК &nbsp; · &nbsp; ОБЩИЙ ЛАГЕРЬ</small>
+ <h2 id="net-heading">Прогулка по лагерю</h2>
+ <div id="net-graphics"></div>
+ <section id="net-pause" hidden>
+  <strong id="net-reason"></strong>
+  <p>До обновления квоты</p>
+  <time id="net-clock"></time>
+ </section>
+ <button id="net-solo" type="button" autofocus>Гулять одному</button>
+ <form id="net-form">
+  <p id="net-owner" role="status" hidden></p>
+  <label for="net-name">Или присоединитесь к другим игрокам</label>
+  <input id="net-name" maxlength="16" autocomplete="nickname" required placeholder="Ваш ник">
+  <button id="net-enter" type="submit">Играть онлайн</button>
+ </form>
+ <p id="net-status" role="status">20 мест и одно для владельца. Выберите ник без личных данных.</p>
+ <div id="net-members" hidden>
+  <p id="net-rate"></p>
+  <button type="button" id="net-reclaim" hidden>Вернуть ведение себе</button>
+  <div id="net-list"></div>
+  <section id="net-confirm" hidden>
+   <strong id="net-question"></strong>
+   <p>Игрок продолжит прогулку один и сможет войти снова вручную.</p>
+   <div><button type="button" id="net-cancel">Отмена</button>
+   <button type="button" id="net-kick">Выгнать</button></div>
+  </section>
+  <button type="button" id="net-invite">Скопировать приглашение</button>
+ </div>
+</dialog>
