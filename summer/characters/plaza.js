@@ -8,9 +8,10 @@ const positions={5:[-3.55,9.35,.89],7:[-2.1,9.25,-.89],8:[-2.9,8.4,.12],6:[2.55,
 const hello=['Чего стоишь? Догоняй!','Здесь хорошо рисовать.','Привет! Пойдём к памятнику?','Хочешь послушать новую песню?','Спорим, не догонишь?','Книгу в библиотеку вернул?','Мяу?','Заглядывай в клуб!','Паяльник не видал?','Кажется, мы уже встречались.','Привет! Ты здесь давно?','Далеко не уходи, скоро линейка!','Как самочувствие?']
 export function plazaCast(sheets){
  const review=new URLSearchParams(location.hash.slice(1)).has('turns')
- let camera,textures,people,loader,selected=0
+ let camera,textures,people,loader
  const detail=new Map()
  function closeup(url){
+  if(!url)return null
   let entry=detail.get(url)
   if(!entry){
    entry={map:null}
@@ -201,24 +202,5 @@ export function plazaCast(sheets){
   function snapshot(){return {residents:people.map(({name,lookId,frame,sit,x,y,z,yaw,visible,hd,front,original,direction,action})=>({name,lookId,frame,sit,x,y,z,yaw,visible,hd,front,original,direction,action})),line:speaker?.greeting||'',ball:null}}
   return {draw,hide,snapshot}
  }
- function controls({hud,locate,showHelp,resetInput}){
-  const panel=document.createElement('div')
-  panel.id='plaza-names';panel.hidden=true
-  panel.style.cssText='position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#103338ed;border-radius:24px;padding:7px;white-space:nowrap;color:white;pointer-events:auto;font:15px system-ui'
-  panel.innerHTML='<button aria-label="Назад">‹</button><button></button><button aria-label="Вперёд">›</button><button aria-label="Закрыть">×</button>'
-  hud.append(panel)
-  const [prev,who,next,close]=panel.children
-  for(const el of panel.children)el.style.cssText='position:static;color:inherit;background:transparent;border:none;padding:7px 12px;cursor:pointer;font:inherit'
-  function cycle(n){
-   if(!people){window.summer.travel(2);return}
-   selected=(selected+n+names.length)%names.length
-   const p=people[selected]
-   panel.hidden=false;who.textContent=p.name
-   showHelp(false);resetInput();locate(p)
-  }
-  prev.onclick=()=>cycle(-1);next.onclick=()=>cycle(1);who.onclick=()=>cycle(0);close.onclick=()=>panel.hidden=true
-  return {cycle,open:()=>panel.hidden?cycle(0):panel.hidden=true,preview:()=>cycle(0)}
- }
- return {init,plaza,controls}
+ return {init,plaza}
 }
-

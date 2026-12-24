@@ -10,8 +10,7 @@
   "type": "module",
   "scripts": {
     "build": "node summer/build.mjs",
-    "build:pages": "npm run build && npm run build:atelier && node scripts/pages.mjs",
-    "build:atelier": "node summer/atelier/build.mjs",
+    "build:pages": "npm run build && node scripts/pages.mjs",
     "build:duo": "node summer/cloud/build.mjs --duo",
     "build:online": "node summer/cloud/build.mjs --online",
     "start": "node summer/serve.mjs",

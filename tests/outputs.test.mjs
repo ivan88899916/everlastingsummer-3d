@@ -5,12 +5,13 @@ import {readFileSync} from 'node:fs'
 import {check} from '../summer/web/check.mjs'
 
 const root = new URL('../summer/', import.meta.url)
-for (const name of ['Sovyonok', 'Atelier']) {
-  test(name+' has an embedded bundle', () => {
-    const html = readFileSync(new URL(name+'.html', root), 'utf8')
-    assert.ok(html.includes('data:image/') && !html.includes('/*bundle*/'))
-  })
-}
+test('the game uses the plaza sprites without a character picker', () => {
+  const html = readFileSync(new URL('Sovyonok.html', root), 'utf8')
+  assert.ok(html.includes('data:image/') && !html.includes('/*bundle*/'))
+  assert.doesNotMatch(html, /actor-skip|plaza-names|data-actor/)
+  const index = readFileSync(new URL('../dist/pages/index.html', root), 'utf8')
+  assert.doesNotMatch(index, /Characters\.html|Atelier\.html/)
+})
 test('Pages has a valid manifest', () => { check() })
 for (const mode of ['duo', 'online']) {
   test(mode+' assets match the generated manifest', () => {

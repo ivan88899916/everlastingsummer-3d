@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {mkdirSync, readFileSync, readdirSync, writeFileSync} from 'node:fs'
+import {rmSync, mkdirSync, readFileSync, readdirSync, writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
@@ -11,13 +11,13 @@ const game = read('summer/Sovyonok.html')
 const [head, tail] = template.split('/*bundle*/')
 assert.ok(tail && game.startsWith(head) && game.endsWith(tail), 'Unexpected standalone template')
 const bundle = game.slice(head.length, -tail.length)
-for (const marker of ['data:audio/ogg;base64,', 'plaza-names', 'actor-skip', 'casting']) {
+for (const marker of ['data:audio/ogg;base64,', 'data:image/webp;base64,', 'lookId']) {
   assert.ok(bundle.includes(marker), 'Incomplete game bundle: '+marker)
 }
 const revision = createHash('sha256').update(bundle).digest('hex').slice(0,16)
 const navigation = `<nav aria-label="Режимы игры" style="display:flex;flex-wrap:wrap;gap:8px 14px;margin:4px 20px 12px;font-size:14px;pointer-events:auto">
-<a href="./Square.html">Площадь</a><a href="./Characters.html">Галерея</a>
-<a href="./Atelier.html">Ателье</a><a href="./credits.txt" target="_blank" rel="noopener">Авторы</a>
+<a href="./Square.html">Площадь</a>
+<a href="./credits.txt" target="_blank" rel="noopener">Авторы</a>
 </nav>`
 const index = template
   .replace('<ul class="controls-list">', navigation+'<ul class="controls-list">')
@@ -29,12 +29,13 @@ const credits = read('CREDITS.md').split('## Другие компоненты')
 const files = {
   'index.html': index,
   'game.js': bundle,
-  'Atelier.html': read('summer/Atelier.html').replace('</head>', '<link rel="author" href="./credits.txt"></head>'),
-  'Characters.html': read('summer/Characters.html').replaceAll('Sovyonok.html#', './?gallery#'),
   'Square.html': read('summer/Square.html').replaceAll('Sovyonok.html#', './?square#'),
   'credits.txt': credits
 }
 mkdirSync(out, {recursive:true})
+// Remove stale generated pages on incremental local builds.
+for (const name of ['Characters.html','Atelier.html']) rmSync(out+name,{force:true})
+assert.doesNotMatch(bundle, /actor-skip|plaza-names|data-actor/)
 for (const [name,contents] of Object.entries(files)) {
   assert.ok(contents.length && !contents.includes('/*bundle*/'), name)
   writeFileSync(out+name, contents)

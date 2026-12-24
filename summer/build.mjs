@@ -1,7 +1,6 @@
 import fs from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {build} from 'esbuild'
-import {withCast} from './atelier/pack.mjs'
 import {withPlaza} from './characters/plaza-pack.mjs'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 import {sceneSource} from './src/modules.mjs'
@@ -10,7 +9,8 @@ if(process.env.TRIAL)throw Error('Unset TRIAL before building the full game')
 if(process.argv.some(arg=>['--alisa','--crew'].includes(arg)))throw Error('Archived character demos are not part of this project')
 const standalone=!legacy&&!process.argv.includes('--pages')&&!process.argv.includes('--portable')
 const sceneCode=legacy?sceneSource():(await import('./locations/scene.mjs')).scene()
-const source=legacy?sceneSource():standalone?await withPlaza(sceneCode.replace('go(start.has("view")&&places[view]?view:0)','go(start.has("view")&&places[view]?view:2)'),false,await withCast('')):await withCast(sceneCode,process.argv.includes('--pages')?'pages':false)
+const plazaScene=standalone?sceneCode.replace('go(start.has("view")&&places[view]?view:0)','go(start.has("view")&&places[view]?view:2)'):sceneCode
+const source=await withPlaza(plazaScene,!standalone)
 const additions=legacy?{}:{
  sprig:'data:image/webp;base64,'+fs.readFileSync('assets/textures/sprig.webp').toString('base64'),
  baked:'data:image/png;base64,'+fs.readFileSync('assets/textures/light.png').toString('base64')

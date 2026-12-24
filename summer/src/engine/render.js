@@ -224,7 +224,7 @@ function draw(time){
  }
  effects.forEach(e=>e.visible=layer!==1);sky.visible=layer!==1
  drawReflection(p)
- if(typeof showAlisa==='undefined')drawResidents(time)
+ drawResidents(time)
  if(trailMesh)trailMesh.visible=trailVisible
  renderer.setClearColor(layer===1?0x090f20:0x91cbe7)
  renderer.setRenderTarget(target);renderer.render(world,camera)

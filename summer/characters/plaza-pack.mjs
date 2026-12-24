@@ -20,7 +20,8 @@ async function direction(image,i,d,idle){
   .composite(parts).webp({quality:95,alphaQuality:100,smartSubsample:true}).toBuffer()
 }
 
-export async function withPlaza(source,compact=false,gallery='',emit=inline){
+export async function withPlaza(source,compact=false,emit=inline){
+ const previewOnly=compact&&emit===inline
  const sheets=[]
  for(const [i,role] of roles.entries()){
   const walk=role==='walk',idle=role==='talk'
@@ -33,11 +34,10 @@ export async function withPlaza(source,compact=false,gallery='',emit=inline){
   const cells=item?item.frames.map(([x,h])=>[x/224,h/384]):Array(30).fill([.5,747/800])
   const front=idle?await original(i,emit,inline):null
   const hd=[]
-  for(let d=0;d<5;d++){
+  for(let d=0;d<5&&!previewOnly;d++){
    hd.push(idle&&d===0?null:emit('art/people/'+i+'-'+d+'.webp',await direction(image,i,d,idle)))
   }
-  sheets.push({src:inline('',bytes),cols,cells,front,hd,turn:await turnSheet(i,emit),portrait:await portrait(i,emit)})
+  sheets.push({src:inline('',bytes),cols,cells,front,hd,turn:await turnSheet(i,previewOnly?()=>null:emit),portrait:previewOnly?null:await portrait(i,emit)})
  }
- const prefix=gallery?gallery.replace('const campCast=','const galleryCast=')+'const campCast=new URLSearchParams(location.hash.slice(1)).has("cast")?galleryCast:':'const campCast='
- return "import {plazaCast} from './characters/plaza.js';"+prefix+"plazaCast("+JSON.stringify(sheets)+");\n"+source
+ return "import {plazaCast} from './characters/plaza.js';const campCast=plazaCast("+JSON.stringify(sheets)+");\n"+source
 }

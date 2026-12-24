@@ -15,7 +15,6 @@
 | Окружение, растительность и дорожки | [environment](../summer/environment/) |
 | Площадь и объекты отдельных зон | [locations](../summer/locations/) |
 | Жители площади, портреты и позы | [characters/plaza.js](../summer/characters/plaza.js), [poses.js](../summer/characters/poses.js) и [portrait.js](../summer/characters/portrait.js) |
-| Галерея и примерка | [atelier/roster.js](../summer/atelier/roster.js), [gallery.js](../summer/atelier/gallery.js) и [studio.js](../summer/atelier/studio.js) |
 | Загрузка статической страницы | [web](../summer/web/) |
 | Комната для двоих | [cloud/duo](../summer/cloud/duo/) |
 | Общий лагерь, чат и лимиты | [cloud/online](../summer/cloud/online/) |
@@ -24,7 +23,7 @@
 
 1. [src/modules.mjs](../summer/src/modules.mjs) задаёт порядок всех игровых скриптов. Они выполняются в общей области видимости. При добавлении файла в src зарегистрируйте его один раз в списке modules, после необходимых ему определений. Самостоятельные модули с import и export подключаются сборщиком отдельно.
 2. [environment/scene.mjs](../summer/environment/scene.mjs) собирает базовую сцену и применяет изменения окружения. Затем [locations/scene.mjs](../summer/locations/scene.mjs) добавляет особенности отдельных зон. Часть изменений ищет точные фрагменты исходного текста. Если после форматирования появляется ошибка Missing, найдите строку из ошибки в обоих слоях и обновите соответствующую замену. Запустите npm test.
-3. [build.mjs](../summer/build.mjs) подключает наборы персонажей и ресурсы. Локальная игра сочетает жителей площади и галерею. Для GitHub Pages [сборщик](../scripts/pages.mjs) упаковывает полную игру и ателье в dist/pages. Облегчённая версия build:lite остаётся отдельной. [atelier/build.mjs](../summer/atelier/build.mjs) собирает редактор отдельно.
+3. [build.mjs](../summer/build.mjs) подключает 2D-персонажей через [plaza-pack.mjs](../summer/characters/plaza-pack.mjs). Для GitHub Pages [сборщик](../scripts/pages.mjs) упаковывает игру в dist/pages.
 4. [cloud/build.mjs](../summer/cloud/build.mjs) создаёт файлы для сетевых режимов и манифесты с контрольными суммами. В режиме online используются жители площади и общий модуль аватаров из duo. Сетевые URL внутри сборки могут отличаться от имён исходных каталогов.
 
 ## Серверы

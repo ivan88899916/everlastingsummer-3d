@@ -32,7 +32,7 @@ async function main(){
  build()
  if(typeof loadWebArtwork==='function')await loadWebArtwork(ART)
  await initRender()
- if(typeof campCast!=='undefined')await campCast.init({loader,camera,uni,residentBatches})
+ await campCast.init({loader,camera,uni})
  const start=new URLSearchParams(location.hash.slice(1))
  const view=Number(start.get('view')),atTime=Number(start.get('time'))
  period=[1,2,3].includes(atTime)?min(atTime,2):0;party=atTime===3;epilogue=atTime===4

@@ -402,8 +402,7 @@ function play(){
  addEventListener('resize',()=>{if(pad||drag)resetInput();fit();syncFrames(true)})
  addEventListener('keyup',e=>down.delete(e.code))
  addEventListener('keydown',e=>{
- if(e.ctrlKey||e.altKey||e.metaKey||cast?.open)return
- if(room?.open&&['KeyJ','BracketLeft','BracketRight'].includes(e.code))return
+ if(e.ctrlKey||e.altKey||e.metaKey)return
  if(e.key==='Escape'){if(map)toggleMap(false);showHelp(false);hud.classList.remove('hidden');return}
  if(e.target.id==='sensitivity')return
  if(e.target===filter){if(e.key==='Enter'){let b=cards.find(el=>!el.hidden);b?.click()}return}
@@ -423,9 +422,6 @@ function play(){
  start()
  if(session?.online&&layer===0&&['KeyP','KeyY','KeyB'].includes(code))return session.sky(code)
  switch(code){
- case 'KeyJ':casting?.open();break
- case 'BracketLeft':casting?.cycle(-1);break
- case 'BracketRight':casting?.cycle(1);break
  case 'KeyK':hud.classList.remove('hidden');$('btn-help').click();break
  case 'KeyR':guide.cancel();break
  case 'KeyH':showHelp(false);hud.classList.toggle('hidden');break
@@ -452,17 +448,11 @@ function play(){
  if(runShortcut)runShortcut.lastElementChild.textContent=touchRun?'Вкл.':'Выкл.'
  }
  runButton.onclick=toggleRun
- const cast=typeof campCast!=='undefined'?campCast:null
- if(cast){
-  const row=document.createElement('li')
-  row.innerHTML='<span class="muted">Персонажи</span><span>J</span>'
-  help.querySelector('ul').prepend(row)
- }
  // Each single-action shortcut is also usable on a touch screen.
  for(const li of help.querySelectorAll('li')){
  const hotkey=li.lastElementChild.textContent.trim()
  if(touchScreen&&(hotkey==='H'||hotkey==='K')){li.hidden=true;continue}
- if(!['J','M','T','P','Y','K','R','E','F','L','V','Enter','B'].includes(hotkey)&&!(hotkey==='Shift'&&matchMedia('(pointer:coarse)').matches))continue
+ if(!['M','T','P','Y','K','R','E','F','L','V','Enter','B'].includes(hotkey)&&!(hotkey==='Shift'&&matchMedia('(pointer:coarse)').matches))continue
  const button=document.createElement('button')
  button.type='button';button.className='shortcut'
  while(li.firstChild)button.append(li.firstChild)
@@ -483,7 +473,7 @@ function play(){
  }):null
  // Only the active walk needs a recurring callback. The network connection
  // and chat keep their own clocks while the room or controls are open.
- const still=()=>help.classList.contains('is-open')||room?.open||cast?.open
+ const still=()=>help.classList.contains('is-open')||room?.open
  let pending=null,away=false,lastTick=0,nextDraw=0
  function syncFrames(refresh=false){
   if(pending!==null)cancelAnimationFrame(pending)
@@ -556,41 +546,7 @@ function play(){
  session?.frame(now,dt)
  draw(now*.001)
  }
- const casting=cast?.controls({hud,showHelp,resetInput,syncFrames,locate(p){
-  if(session?.online){toast(p.name+' · '+p.area);return}
-  if(layer!==0||ride||hypot(cam.x-plaza.m*S,cam.z-plaza.n*S)>35)travel(2)
-  guide.cancel()
-  for(const a of [.42,-.42,0,.8,-.8,1.57,-1.57]){
-   const x=p.x+3.25*sin(p.yaw+a),z=p.z+3.25*cos(p.yaw+a),y=height(x,z)
-   if(blocked(x,z,y,.275))continue
-   feet=y;cam.set(x,y+walkEyeHeight,z);camera.lookAt(p.x,.94,p.z)
-   forceShadow=true;lastDoor=undefined;ambient();break
-  }
- },visit(slot,angle=0){
-  // The picker is local. Do not move a network player or change a shared sky.
-  if(session?.online)return
-  if(period===2&&!party&&(slot<2||slot>=4))period=0
-  if(layer!==0||ride||hypot(cam.x-plaza.m*S,cam.z-plaza.n*S)>35)travel(2)
-  const plan=plazaProgramme()
-  plan.sample(performance.now()*.001,period,party)
-  const a=plan.people[slot],b=plan.people[slot^1]
-  const yaw=slot<2?a.yaw-a.side*1.44*a.turn:slot<4?plaza.a+PI/2:plaza.a-PI/2
-  const pair=slot<4?.38:camera.aspect>1.36?.46:.06
-  const x=mix(a.x,b.x,pair),z=mix(a.z,b.z,pair)
-  const range=slot<2?3.95:slot<4?2.58:Math.max(3.5,3.45/camera.aspect)
-  guide.cancel()
-  for(const delta of [0,.46,-.46,.82,-.82,1.44,-1.44]){
-   const turn=angle+delta
-   const u=x+range*sin(yaw+turn),v=z+range*cos(yaw+turn)
-   const y=height(u,v)
-   if(blocked(u,v,y,.275))continue
-   feet=y;cam.set(u,y+walkEyeHeight,v)
-   camera.lookAt(x,slot<4?slot<2?1.04:.91:1.13,z)
-   forceShadow=true;lastDoor=undefined;ambient();break
-  }
- }})
  ambient()
- if(casting&&(cast.autoPreview||new URLSearchParams(location.hash.slice(1)).has('cast')))casting.preview()
  if(!document.hidden)draw(0)
  syncFrames()
 }

@@ -6,7 +6,6 @@ import {build} from 'esbuild'
 import sharp from 'sharp'
 import {fileURLToPath} from 'node:url'
 import {scene as campScene,trial} from '../locations/scene.mjs'
-import {withCast} from '../atelier/pack.mjs'
 import {withPlaza} from '../characters/plaza-pack.mjs'
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 const duo=process.argv[2]==='--duo'
@@ -106,7 +105,7 @@ export async function buildPages(js){
 if(trial)throw Error('Cannot publish a partial scene')
 // Ambient loops and cues use regular Audio URLs. Fetch the four short Web
 // Audio samples on first interaction instead of decoding the offline data URLs.
-const js=(await (online?withPlaza(campScene(),true,'',sprite):withCast(campScene(),true)))
+const js=(await withPlaza(campScene(),true,sprite))
  .replace("!SOUNDS.step_path?.startsWith('data:')","!SOUNDS.step_path")
  .replace(/ const bytes=atob\(SOUNDS\['step_'\+surface\][^]*?stepAudio\.decodeAudioData\(buf\.buffer\)/,
  ` fetch(SOUNDS['step_'+surface]).then(res=>{
