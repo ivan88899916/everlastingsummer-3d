@@ -1,3 +1,4 @@
+import {detailSheet} from './detail.mjs'
 import {turnSheet} from './angles.mjs'
 import {pack} from './atlas.mjs'
 import {roles} from './plaza.js'
@@ -16,8 +17,10 @@ async function direction(image,i,d,idle){
   const strip=image.clone().extract({left:row*cols*w,top:d*h,width:w*cols,height:h})
   parts.push({input:await strip.png().toBuffer(),left:0,top:row*h})
  }
- return sharp({create:{width:w*cols,height:h*rows,channels:4,background:'#00000000'}})
-  .composite(parts).webp({quality:95,alphaQuality:100,smartSubsample:true}).toBuffer()
+ const sheet=sharp({create:{width:w*cols,height:h*rows,channels:4,background:'#00000000'}})
+  .composite(parts)
+ const detailed=i&&!idle?await detailSheet(await sheet.png().toBuffer(),w*cols,h*rows):sheet
+ return detailed.webp({quality:95,alphaQuality:100,smartSubsample:true}).toBuffer()
 }
 
 export async function withPlaza(source,compact=false,emit=inline){

@@ -146,7 +146,8 @@ export function plazaCast(sheets){
    }
    const walk=p.action==='walk'
    const [foot,span,base]=front?[front.foot,front.span]:turn?turn.cells[d]:sheet.cells[d*6+frame]
-   const face=!standing&&p.close&&d===0&&sheet.portrait?closeup(sheet.portrait.src):null
+   const portrait=!standing&&p.close&&d===0&&sheet.portrait?closeup(sheet.portrait.src):null
+   const face=hi?portrait:null
    body.userData.face?.(face,sheet.portrait,frame,span,greet)
    p.original=!!(front||face||turn)
    const height=standing?1.69:walk?1.69+[0,.018,.009][frame%3]:heights[frame]

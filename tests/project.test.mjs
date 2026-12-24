@@ -3,6 +3,25 @@ import assert from 'node:assert/strict'
 import {readdirSync, readFileSync} from 'node:fs'
 import {modules} from '../summer/src/modules.mjs'
 import {scene} from '../summer/locations/scene.mjs'
+import sharp from 'sharp'
+import {detailSheet} from '../summer/characters/detail.mjs'
+
+test('close-up frames sharpen a soft edge without changing the silhouette', async () => {
+  const raw = {width:32, height:24, channels:4}
+  const pixels = Buffer.alloc(raw.width*raw.height*4)
+  for (let y=3; y<21; y++) for (let x=3; x<29; x++) {
+    const grey = Math.max(45, Math.min(210, 128+(x-16)*32))
+    pixels.set([grey,grey,grey,255], (y*raw.width+x)*4)
+  }
+  const input = await sharp(pixels,{raw}).png().toBuffer()
+  const plain = await sharp(input).resize(64,48).raw().toBuffer()
+  const sheet = await detailSheet(input,raw.width,raw.height)
+  const {data,info} = await sheet.raw().toBuffer({resolveWithObject:true})
+  assert.deepEqual([info.width,info.height,info.channels],[64,48,4])
+  for (let p=3; p<data.length; p+=4) assert.equal(data[p],plain[p])
+  const contrast = bytes => bytes[(24*64+35)*4]-bytes[(24*64+30)*4]
+  assert.ok(contrast(data)>contrast(plain))
+})
 
 const root = new URL('../summer/', import.meta.url)
 test('every scene script is listed once', () => {
