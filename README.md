@@ -1,5 +1,9 @@
 # Совёнок в 3D
 
+**[Играть](https://ivan88899916.github.io/everlastingsummer-3d/)** · [Галерея персонажей](https://ivan88899916.github.io/everlastingsummer-3d/Characters.html) · [Ателье](https://ivan88899916.github.io/everlastingsummer-3d/Atelier.html)
+
+GitHub Pages автоматически обновляется после успешной сборки ветки `main`. Для переключения между площадью и галереей откройте настройки клавишей K. Сетевая игра запускается отдельно.
+
 Неофициальная прогулка по лагерю из «Бесконечного лета» в браузере. В проект входят одиночная игра, редактор персонажей, статическая веб-версия и два сетевых режима.
 
 [Как внести изменения](CONTRIBUTING.md) · [Устройство проекта](docs/architecture.md) · [Работа с ресурсами](docs/assets.md)
@@ -25,11 +29,12 @@ npm run dev
 |---|---|
 | `npm run build` | `summer/Sovyonok.html` с персонажами и звуком |
 | `npm run build:atelier` | `summer/Atelier.html` для работы с позами |
-| `npm run build:pages` | `summer/release/` — статическая версия с отдельной галереей, без звука и сетевой комнаты |
+| `npm run build:pages` | `dist/pages/` — полная одиночная игра со звуком, галереей и ателье |
+| `npm run build:lite` | `summer/release/` — статическая версия с отдельной галереей, без звука и сетевой комнаты |
 | `npm run build:duo` | `summer/cloud/duo-dist/` и манифест комнаты для двоих |
 | `npm run build:online` | `summer/cloud/online-dist/` и манифест для Worker |
 
-`npm test` запускает быстрые проверки. `npm run build:all` собирает пять вариантов. `npm run check` объединяет тесты, все сборки и проверку результатов. Эти команды ничего не публикуют.
+`npm test` запускает быстрые проверки. `npm run build:all` собирает все варианты. `npm run check` объединяет тесты, все сборки и проверку результатов. Эти команды ничего не публикуют.
 
 ## Сетевые режимы
 
