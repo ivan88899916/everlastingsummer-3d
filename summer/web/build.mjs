@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto'
 import {createRequire} from 'node:module'
 import path from 'node:path'
 import {build} from 'esbuild'
+import {banner} from '../pack.mjs'
 import sharp from 'sharp'
 import {site,output} from './config.mjs'
 
@@ -27,7 +28,7 @@ export async function buildPages(js,{portable=false}={}){
   art[key]=portable?'data:image/'+(key==='atlas'?'webp':'jpeg')+';base64,'+bytes.toString('base64'):put(name,bytes)
   if(key!=='map')transfers.push([key,art[key],bytes.length])
  }
- const scene=await build({stdin:{contents:[
+ const scene=await build({banner,stdin:{contents:[
   'import * as T from "three";',
   'const ART='+JSON.stringify(art)+',SOUNDS={};',
   read('web/client.js'),js

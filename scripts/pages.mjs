@@ -18,6 +18,7 @@ const revision = createHash('sha256').update(bundle).digest('hex').slice(0,16)
 const navigation = `<nav aria-label="Режимы игры" style="display:flex;flex-wrap:wrap;gap:8px 14px;margin:4px 20px 12px;font-size:14px;pointer-events:auto">
 <a href="https://play.sovyonok3d.workers.dev/">Играть онлайн</a>
 <a href="./Square.html">Площадь</a>
+<a href="https://github.com/ivan88899916/everlastingsummer-3d/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Помочь проекту</a>
 <a href="./credits.txt" target="_blank" rel="noopener">Авторы</a>
 </nav>`
 const index = template
@@ -27,8 +28,7 @@ const index = template
   .replace('</style>', '.online-link{order:3;pointer-events:auto;text-decoration:none;font:600 14px/40px "Segoe UI",sans-serif;padding:0 14px;border-radius:22px;color:#ffdf9c;background:#112d45eb}.online-link:hover{color:white}@media(pointer:coarse),(max-width:620px){.online-link{position:absolute;top:51px;left:0;white-space:nowrap}}</style>')
   .replace('</head>', '<link rel="icon" href="data:,"></head>')
 assert.ok(index.includes(navigation) && index.includes('./game.js?v='))
-const credits = read('CREDITS.md').split('## Другие компоненты')[0] + '\n' +
-  ['THREE-LICENSE.txt','summer/assets/fonts/Onest-LICENSE.txt','summer/assets/fonts/Marck-LICENSE.txt'].map(read).join('\n')
+const credits = ['CREDITS.md','LICENSE','THREE-LICENSE.txt','summer/assets/fonts/Onest-LICENSE.txt','summer/assets/fonts/Marck-LICENSE.txt'].map(read).join('\n')
 const files = {
   'index.html': index,
   'game.js': bundle,

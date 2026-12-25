@@ -28,16 +28,25 @@ function go(id){
  if(!p)return
  layer=p.layer;camera.position.set(p.x,height(p.x,p.z,p.feet||0)+walkEyeHeight,p.z);camera.rotation.set(p.pitch,p.yaw,0,'YXZ');forceShadow=true
 }
+let tour
 async function main(){
  build()
+ const start=new URLSearchParams(location.hash.slice(1))
+ const slug=start.get('tour')
+ if(slug && Object.hasOwn(tours,slug)){
+   tour=startTour(tours[slug],{places,addItem({name,x,z,boxes}){
+     named(name,()=>local(x,z,0,()=>{
+       for(const [dx,y,dz,w,h,d,color] of boxes)box(dx,y,dz,w,h,d,parseInt(color.slice(1),16))
+     },height(x,z)))
+   }})
+ }
  if(typeof loadWebArtwork==='function')await loadWebArtwork(ART)
  await initRender()
  await campCast.init({loader,camera,uni})
- const start=new URLSearchParams(location.hash.slice(1))
  snowSeason=start.get('season')!=='summer'
  const view=Number(start.get('view')),atTime=Number(start.get('time')??(snowSeason?1:0))
  period=[1,2,3].includes(atTime)?min(atTime,2):0;party=atTime===3;epilogue=atTime===4
- go(places[view]?view:0)
+ go(start.has('view')&&places[view]?view:defaultView)
  if(typeof restoreWalkView==='function')restoreWalkView(start)
  setSceneOption(Number(start.get('variant')),true)
  if(start.has('lights'))switchCircuit(start.get('lights')==='1')

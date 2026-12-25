@@ -8,6 +8,7 @@
 
 | Задача | С чего начать |
 |---|---|
+| Задания, новые точки и декорации | [Формат и пример](tours.md), [каталог](../summer/content/), [проверки](../tests/content.test.mjs) |
 | Качество графики, свет, шейдеры | [src/engine](../summer/src/engine/) и [locations/light.mjs](../summer/locations/light.mjs) |
 | Геометрия лагеря, домики, озеро и шахты | [src/world](../summer/src/world/), затем правки соответствующей локации |
 | Движение и поиск пути | [src/gameplay/navigation.js](../summer/src/gameplay/navigation.js) и [play.js](../summer/src/gameplay/play.js) |
@@ -23,7 +24,7 @@
 
 1. [src/modules.mjs](../summer/src/modules.mjs) задаёт порядок всех игровых скриптов. Они выполняются в общей области видимости. При добавлении файла в src зарегистрируйте его один раз в списке modules, после необходимых ему определений. Самостоятельные модули с import и export подключаются сборщиком отдельно.
 2. [environment/scene.mjs](../summer/environment/scene.mjs) собирает базовую сцену и применяет изменения окружения. Затем [locations/scene.mjs](../summer/locations/scene.mjs) добавляет особенности отдельных зон. Часть изменений ищет точные фрагменты исходного текста. Если после форматирования появляется ошибка Missing, найдите строку из ошибки в обоих слоях и обновите соответствующую замену. Запустите npm test.
-3. [build.mjs](../summer/build.mjs) подключает 2D-персонажей через [plaza-pack.mjs](../summer/characters/plaza-pack.mjs). Для GitHub Pages [сборщик](../scripts/pages.mjs) упаковывает игру в dist/pages.
+3. [pack.mjs](../summer/pack.mjs) добавляет персонажей, начальный вид и проверенные JSON-задания после преобразований исходного текста. [tours.js](../summer/content/tours.js) получает список мест и функцию добавления предмета. Он не зависит от браузера и Three.js. За создание геометрии отвечает [run.js](../summer/src/ui/run.js), за карточку цели и сообщения — [play.js](../summer/src/gameplay/play.js). Для GitHub Pages [сборщик](../scripts/pages.mjs) упаковывает игру в dist/pages.
 4. [cloud/build.mjs](../summer/cloud/build.mjs) создаёт файлы для сетевых режимов и манифесты с контрольными суммами. В режиме online используются жители площади и общий модуль аватаров из duo. Сетевые URL внутри сборки могут отличаться от имён исходных каталогов.
 
 ## Серверы

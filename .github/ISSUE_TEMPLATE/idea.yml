@@ -1,0 +1,20 @@
+name: Идея или новый материал
+description: Предложить улучшение, историю, модель или иллюстрацию
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Что сможет сделать игрок?
+      description: Опишите одну сцену или одно действие. Где это происходит?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: С чего можно начать и как проверить результат?
+  - type: textarea
+    id: rights
+    attributes:
+      label: Автор и условия использования материалов
+      description: Для чужих материалов сначала укажите источник и лицензию. Не загружайте файлы с неизвестными правами.

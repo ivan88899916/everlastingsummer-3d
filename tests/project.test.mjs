@@ -57,6 +57,9 @@ test('snow stays on the surface and decorations leave the spawns open', () => {
 test('sound files can be included in both local and online builds', () => {
   const dir = new URL('assets/sound/', root)
   const files = readdirSync(dir).filter(file => file.endsWith('.ogg'))
+  const registry = readFileSync(new URL('../docs/audio.md',root),'utf8')
+  const documented = [...registry.matchAll(/^\| `([a-z0-9_]+\.ogg)` \|/gm)].map(m=>m[1])
+  assert.deepEqual(documented.sort(),files.sort(),'Update docs/audio.md with the source of each sound')
   for (const file of files) {
     assert.match(file, /^[a-z0-9_]+\.ogg$/)
     assert.equal(readFileSync(new URL(file, dir)).toString('ascii',0,4), 'OggS', file)
