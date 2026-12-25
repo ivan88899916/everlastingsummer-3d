@@ -30,14 +30,15 @@ function play(){
  let stepAudio=null,stepGain=null,walkDistance=.496,stepIndex=0,lastStep=0
  const footsteps={}
  function prepareSteps(){
- if(!window.AudioContext||!SOUNDS.step_path?.startsWith('data:'))return
+ if(!window.AudioContext||!SOUNDS.step_path)return
  try{
  stepAudio=new AudioContext({latencyHint:'interactive'})
  stepGain=stepAudio.createGain();stepGain.connect(stepAudio.destination)
  for(const surface of ['wood','grass','snow','path']){
- const bytes=atob(SOUNDS['step_'+surface].split(',')[1])
- const buf=Uint8Array.from(bytes,b=>b.charCodeAt(0))
- stepAudio.decodeAudioData(buf.buffer).then(sample=>footsteps[surface]=sample).catch(()=>{})
+ fetch(SOUNDS['step_'+surface]).then(response=>{
+   if(!response.ok)throw Error('Step sound '+response.status)
+   return response.arrayBuffer()
+ }).then(bytes=>stepAudio.decodeAudioData(bytes)).then(sample=>footsteps[surface]=sample).catch(()=>{})
  }
  }catch{stepAudio=null}
  }

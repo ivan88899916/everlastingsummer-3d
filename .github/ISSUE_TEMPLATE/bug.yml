@@ -1,0 +1,22 @@
+name: Ошибка в игре
+description: Что произошло и как это повторить
+labels: ["bug"]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Где вы были и что сделали?
+      description: Укажите режим, сезон и место на карте. Не публикуйте коды комнат и ссылки с токенами.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Что произошло и чего вы ожидали?
+      description: Можно приложить снимок без личных данных.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Устройство, браузер и качество графики

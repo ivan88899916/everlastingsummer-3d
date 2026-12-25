@@ -37,7 +37,7 @@ async function main(){
  snowSeason=start.get('season')!=='summer'
  const view=Number(start.get('view')),atTime=Number(start.get('time')??(snowSeason?1:0))
  period=[1,2,3].includes(atTime)?min(atTime,2):0;party=atTime===3;epilogue=atTime===4
- go(places[view]?view:0)
+ go(start.has('view')&&places[view]?view:defaultView)
  if(typeof restoreWalkView==='function')restoreWalkView(start)
  setSceneOption(Number(start.get('variant')),true)
  if(start.has('lights'))switchCircuit(start.get('lights')==='1')

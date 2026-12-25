@@ -19,7 +19,6 @@ export function scene(offline=false,preview=false){
  if(!src.includes(from))throw Error('Missing '+from)
  src=src.replace(from,()=>to)
  }
- if(!offline)change('go(start.has("view")&&places[view]?view:13)','go(start.has("view")&&places[view]?view:0)')
  for(const edit of edits)edit(change,offline)
  if(!preview)for(const edit of release)edit(change,offline)
  return src

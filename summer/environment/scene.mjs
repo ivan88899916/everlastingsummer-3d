@@ -96,7 +96,6 @@ export function scene(offline=false){
  let renew=layer!==1`)
  change('[quality===0?124:203,quality===0?24:52,quality===0?15:32,quality===0?38:72][g.lod]','ranges[g.lod]')
  change('const distance=d*(quality===0?1.63:quality===2?.731:1)','const distance=d*(quality===0?1.63:quality===2?.731:1)*(1+.16*grove)')
- change('go(places[view]?view:0)','go(start.has("view")&&places[view]?view:13)')
  for(const edit of extensions)edit(change,false)
  return src
 }

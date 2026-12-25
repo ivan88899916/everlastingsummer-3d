@@ -1,22 +1,43 @@
 # Совёнок в 3D
 
-**[Играть на GitHub Pages](https://ivan88899916.github.io/everlastingsummer-3d/)**
+**[Играть в браузере](https://ivan88899916.github.io/everlastingsummer-3d/)** · [Онлайн](https://play.sovyonok3d.workers.dev/) · **[Выбрать первую задачу](https://github.com/ivan88899916/everlastingsummer-3d/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)**
 
-**[Играть онлайн на Cloudflare](https://play.sovyonok3d.workers.dev/)** · [Открыть летнюю версию](https://ivan88899916.github.io/everlastingsummer-3d/#season=summer)
+[![Летняя площадь с памятником, скамейками и жителями лагеря](docs/screens/summer2.jpg)](https://ivan88899916.github.io/everlastingsummer-3d/#season=summer&view=2)
+
+Выйдите из автобуса № 410, загляните в домик вожатой и найдите дорогу к лесному озеру. Мы воссоздаём лагерь из «Бесконечного лета» в браузере и приглашаем вместе развивать игру. Это неофициальный некоммерческий проект на JavaScript и Three.js.
+
+| [Зимние ворота](https://ivan88899916.github.io/everlastingsummer-3d/#season=winter&view=0) | [Вечер у домика № 17](https://ivan88899916.github.io/everlastingsummer-3d/#season=summer&time=1&view=5) |
+|---|---|
+| [![Заснеженные ворота и гирлянды](docs/screens/snow0.jpg)](https://ivan88899916.github.io/everlastingsummer-3d/#season=winter&view=0) | [![Домик вожатой в цветущей сирени](docs/screens/summer5.jpg)](https://ivan88899916.github.io/everlastingsummer-3d/#season=summer&time=1&view=5) |
+
+## Присоединиться к разработке
+
+Выберите [свободную задачу](https://github.com/ivan88899916/everlastingsummer-3d/issues), напишите в ней, что хотите сделать, и покажите первый результат. Правки принимаем через Pull Request из вашего форка. Для идеи, рисунка или отчёта об ошибке достаточно [создать обращение](https://github.com/ivan88899916/everlastingsummer-3d/issues/new/choose).
+
+Для начала можно [улучшить подсказку поиска](https://github.com/ivan88899916/everlastingsummer-3d/issues/2), [проверить карту на телефоне](https://github.com/ivan88899916/everlastingsummer-3d/issues/8) или [нарисовать указатель к озеру](https://github.com/ivan88899916/everlastingsummer-3d/issues/14). Для последних двух задач достаточно комментария в GitHub.
+
+| Чем хочется заняться | Первый шаг |
+|---|---|
+| Тексты | Предложите улучшение подсказки или описания места в [Issues](https://github.com/ivan88899916/everlastingsummer-3d/issues/new/choose) |
+| Иллюстрации, звук и 3D | [Подготовьте эскиз или предмет с указанием источника](docs/assets.md) |
+| Код и графика | [Найдите нужную часть игры](docs/architecture.md) и запустите её локально |
+| Тестирование | [Пройдите один сценарий](CONTRIBUTING.md#что-проверить-вручную) и укажите устройство и браузер |
+
+[Как отправить вклад](CONTRIBUTING.md) · [Планы разработки](ROADMAP.md) · [Все задачи](https://github.com/ivan88899916/everlastingsummer-3d/issues)
+
+## Как играть
 
 Прогулка начинается зимой на закате. Нажмите **Z** или выберите «Лето» и «Зима» рядом с картой. **M** открывает карту, **T** меняет время суток. Зимой на футбольном поле работает каток. В поиске карты доступны «каток», «баня», «эстрада» и «лесное озеро». В городе и под землёй переключение сезона отключено. Жители в летней форме появляются на площади летом.
 
 GitHub Pages автоматически обновляется после успешной сборки ветки `main`. Кнопка «Онлайн» открывает общий лагерь на Cloudflare. У всех участников один сезон, им управляет ведущий. После выхода последнего участника в лагере снова наступает зимний закат.
 
-Неофициальная прогулка по лагерю из «Бесконечного лета» в браузере. В проект входят одиночная игра, статическая веб-версия и два сетевых режима.
-
-[Как внести изменения](CONTRIBUTING.md) · [Устройство проекта](docs/architecture.md) · [Работа с ресурсами](docs/assets.md)
-
 ## Первый запуск
 
-Нужны Node.js, npm и браузер с WebGL 2. Проект проверен на Windows с Node.js 22.14.0 и npm 11.2.0. В терминале из каталога с этим файлом выполните
+Нужны Git, Node.js 22.14 или новее, npm и браузер с WebGL 2. Для отправки изменений сначала [создайте форк](https://github.com/ivan88899916/everlastingsummer-3d/fork) и подставьте его адрес в команду клонирования.
 
 ~~~sh
+git clone https://github.com/ivan88899916/everlastingsummer-3d.git
+cd everlastingsummer-3d
 npm ci
 npm run dev
 ~~~
@@ -48,4 +69,4 @@ npm run dev
 
 ## Материалы проекта
 
-[Авторы, источники и условия использования материалов](CREDITS.md). Лицензия на самостоятельный код проекта пока не выбрана.
+Самостоятельный программный код открыт по [MIT](LICENSE). Для графики, персонажей, звука и других материалов действуют [отдельные условия](CREDITS.md). Для переработок материалов под CC BY-NC-SA 4.0 сохраняются указание авторства, некоммерческое использование и та же лицензия. [Источники 41 звукового файла](docs/audio.md) проверены, права на отдельные записи ещё уточняются.

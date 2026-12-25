@@ -6,7 +6,7 @@ import {build} from 'esbuild'
 import sharp from 'sharp'
 import {fileURLToPath} from 'node:url'
 import {scene as campScene,trial} from '../locations/scene.mjs'
-import {withPlaza} from '../characters/plaza-pack.mjs'
+import {banner,packScene} from '../pack.mjs'
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 const duo=process.argv[2]==='--duo'
 const online=process.argv[2]==='--online'
@@ -49,7 +49,7 @@ export async function buildPages(js){
   sounds[name.slice(0,-4)]=put('sound/'+name,bytes)
  }
  if(Object.keys(sounds).length!==41)throw Error('Unexpected sound inventory')
- const scene=await build({stdin:{contents:[
+ const scene=await build({banner,stdin:{contents:[
   'import * as T from "three";',
   'const ART='+JSON.stringify(art)+',SOUNDS='+JSON.stringify(sounds)+';',
   read('web/client.js').split('function walkLink(')[0],
@@ -103,14 +103,5 @@ export async function buildPages(js){
 }
 
 if(trial)throw Error('Cannot publish a partial scene')
-// Ambient loops and cues use regular Audio URLs. Fetch the four short Web
-// Audio samples on first interaction instead of decoding the offline data URLs.
-const js=(await withPlaza(campScene(),true,sprite))
- .replace("!SOUNDS.step_path?.startsWith('data:')","!SOUNDS.step_path")
- .replace(/ const bytes=atob\(SOUNDS\['step_'\+surface\][^]*?stepAudio\.decodeAudioData\(buf\.buffer\)/,
- ` fetch(SOUNDS['step_'+surface]).then(res=>{
- if(!res.ok)throw Error('Step sound '+res.status)
- return res.arrayBuffer()
- }).then(bytes=>stepAudio.decodeAudioData(bytes))`)
-if(!js.includes("fetch(SOUNDS['step_'+surface])")||js.includes("SOUNDS.step_path?.startsWith"))throw Error('Check web footsteps')
-await buildPages(js.replace(/ const review=typeof mountReview[^]*?\}\):null/,'').replaceAll('review?.open||','').replaceAll('||review?.open','').replace(/ if\(review&&e.code===.KeyO.\).*\n/,''))
+const js=await packScene(campScene(),true,sprite)
+await buildPages(js)

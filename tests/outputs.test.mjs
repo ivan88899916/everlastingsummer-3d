@@ -11,6 +11,12 @@ test('the game uses the plaza sprites without a character picker', () => {
   assert.doesNotMatch(html, /actor-skip|plaza-names|data-actor/)
   const index = readFileSync(new URL('../dist/pages/index.html', root), 'utf8')
   assert.doesNotMatch(index, /Characters\.html|Atelier\.html/)
+  assert.match(index, /CONTRIBUTING\.md/)
+  assert.match(readFileSync(new URL('../dist/pages/credits.txt',root),'utf8'), /MIT License/)
+  for (const file of ['../dist/pages/game.js','release/walk.js','cloud/duo-dist/walk.js','cloud/online-dist/walk.js']) {
+    const bundle = readFileSync(new URL(file,root),'utf8')
+    assert.ok(bundle.includes('MIT License') && bundle.includes('lookId'),file)
+  }
 })
 test('Pages has a valid manifest', () => { check() })
 for (const mode of ['duo', 'online']) {

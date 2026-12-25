@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {build} from 'esbuild'
-import {withPlaza} from './characters/plaza-pack.mjs'
+import {banner,packScene} from './pack.mjs'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 import {sceneSource} from './src/modules.mjs'
 const legacy=process.argv.includes('--legacy')
@@ -9,8 +9,7 @@ if(process.env.TRIAL)throw Error('Unset TRIAL before building the full game')
 if(process.argv.some(arg=>['--alisa','--crew'].includes(arg)))throw Error('Archived character demos are not part of this project')
 const standalone=!legacy&&!process.argv.includes('--pages')&&!process.argv.includes('--portable')
 const sceneCode=legacy?sceneSource():(await import('./locations/scene.mjs')).scene()
-const plazaScene=standalone?sceneCode.replace('go(start.has("view")&&places[view]?view:0)','go(start.has("view")&&places[view]?view:2)'):sceneCode
-const source=await withPlaza(plazaScene,!standalone)
+const source=await packScene(sceneCode,!standalone)
 const additions=legacy?{}:{
  sprig:'data:image/webp;base64,'+fs.readFileSync('assets/textures/sprig.webp').toString('base64'),
  baked:'data:image/png;base64,'+fs.readFileSync('assets/textures/light.png').toString('base64')
@@ -34,6 +33,6 @@ for(let f of ['atlas.webp','map.jpg','clouds.jpg','sunset.jpg','night.jpg','road
 ART.lakeSky='data:image/jpeg;base64,'+fs.readFileSync('assets/textures/lake-sky.jpg').toString('base64')
 const audio={}
 for(const f of fs.readdirSync('assets/sound').filter(n=>n.endsWith('.ogg')))audio[f.slice(0,-4)]=!process.argv.includes('--dev')?'data:audio/ogg;base64,'+fs.readFileSync('assets/sound/'+f).toString('base64'):'assets/sound/'+f
-const r=await build({stdin:{contents:'import * as T from "three";const SOUNDS='+JSON.stringify(audio)+';const ART='+JSON.stringify(ART)+';\n'+source,resolveDir:process.cwd()},bundle:true,format:'iife',minify:true,write:false,target:'es2021'})
+const r=await build({banner,stdin:{contents:'import * as T from "three";const SOUNDS='+JSON.stringify(audio)+';const ART='+JSON.stringify(ART)+';\n'+source,resolveDir:process.cwd()},bundle:true,format:'iife',minify:true,write:false,target:'es2021'})
 fs.writeFileSync('Sovyonok.html',fs.readFileSync('index.html','utf8').replace('/*bundle*/',()=>r.outputFiles[0].text.replaceAll('</script','<\\/script')))
 }
