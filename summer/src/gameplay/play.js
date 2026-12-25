@@ -164,14 +164,6 @@ function play(){
  }
  function ambient(){
  let x=cam.x,z=cam.z,u=x/S,v=z/S
- if(tour&&!ride){
-   const message=tour.visit(x,z,layer)
-   if(message){
-     journal.textContent=tour.label
-     journal.disabled=tour.target===undefined
-     toast(message)
-   }
- }
  if(soundButton)effectsAt(x,z)
  $('time-label').textContent=layer?'Зона':'Время суток'
  $('time-pill').textContent=layer===2?'Зима':layer===1?'Под землёй':['День','Закат','Ночь'][period]
@@ -241,8 +233,7 @@ function play(){
  let nearest=places.map((p,i)=>[i,p.layer===layer?hypot(p.x-cam.x,p.z-cam.z,(p.feet||0)-feet):Infinity]).sort((a,b)=>a[1]-b[1])[0][0]
  cards.forEach((c,i)=>c.classList.toggle('is-current',i===nearest))
  pins.forEach(([c,i])=>c.classList.toggle('is-current',i===nearest))
- if(tour)list.scrollTop=0
- else cards[nearest].scrollIntoView({block:'nearest'})
+ cards[nearest].scrollIntoView({block:'nearest'})
  }else filter.blur()
  syncFrames()
  }
@@ -306,16 +297,6 @@ function play(){
  $('btn-walk').onclick=()=>mode(true)
  $('btn-jump').onclick=()=>mode(false)
  const choose=i=>walkMode?guide.select(i):travel(i)
- const journal=document.createElement('button')
- if(tour){
-   journal.type='button'
-   journal.id='tour-goal'
-   journal.className='loc-card is-current'
-   journal.textContent=tour.label
-   journal.onclick=()=>choose(tour.target)
-   list.append(journal)
-   toast(tour.label+' · Откройте карту')
- }
  const emptyResults=document.createElement('div');emptyResults.id='empty-results';emptyResults.hidden=true;emptyResults.textContent='Совпадений нет. Попробуйте другое название.';list.append(emptyResults)
  const stations=[0,2,5,7,9,11,15,16,18,21,23,25,26,28,30,31,32,33,34,35,36,37,38,39,43,44,45,47,48,49,50,51,52,56,57,58,59,61,62,63,64,65,66,67,68,69,70,71,72,73,78,79,80,81,82]
  places.forEach((p,i)=>{

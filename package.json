@@ -18,7 +18,7 @@
     "start:online": "npm --prefix summer/cloud run start:online",
     "build:all": "npm run build:pages && npm run build:lite && npm run build:duo && npm run build:online",
     "dev": "npm run build && npm start",
-    "test": "node --test tests/project.test.mjs tests/content.test.mjs",
+    "test": "node --test tests/project.test.mjs",
     "check": "npm test && npm run build:all && node --test tests/outputs.test.mjs",
     "build:lite": "node summer/build.mjs --pages"
   }

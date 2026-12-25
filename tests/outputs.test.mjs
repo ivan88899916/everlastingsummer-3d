@@ -15,7 +15,7 @@ test('the game uses the plaza sprites without a character picker', () => {
   assert.match(readFileSync(new URL('../dist/pages/credits.txt',root),'utf8'), /MIT License/)
   for (const file of ['../dist/pages/game.js','release/walk.js','cloud/duo-dist/walk.js','cloud/online-dist/walk.js']) {
     const bundle = readFileSync(new URL(file,root),'utf8')
-    assert.ok(bundle.includes('tour-goal') && bundle.includes('MIT License'),file)
+    assert.ok(bundle.includes('MIT License') && bundle.includes('lookId'),file)
   }
 })
 test('Pages has a valid manifest', () => { check() })
