@@ -1,6 +1,6 @@
 # Совёнок в 3D
 
-**[Играть в браузере](https://ivan88899916.github.io/everlastingsummer-3d/)** · [Онлайн](https://play.sovyonok3d.workers.dev/) · **[Выбрать первую задачу](https://github.com/ivan88899916/everlastingsummer-3d/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)**
+**[Играть в браузере](https://ivan88899916.github.io/everlastingsummer-3d/)** · [Онлайн](https://play.sovyonok3d.workers.dev/) · **[Присоединиться к разработке](#присоединиться-к-разработке)**
 
 [![Летняя площадь с памятником, скамейками и жителями лагеря](docs/screens/summer2.jpg)](https://ivan88899916.github.io/everlastingsummer-3d/#season=summer&view=2)
 
@@ -12,18 +12,13 @@
 
 ## Присоединиться к разработке
 
-Выберите [свободную задачу](https://github.com/ivan88899916/everlastingsummer-3d/issues), напишите в ней, что хотите сделать, и покажите первый результат. Правки принимаем через Pull Request из вашего форка. Для идеи, рисунка или отчёта об ошибке достаточно [создать обращение](https://github.com/ivan88899916/everlastingsummer-3d/issues/new/choose).
+**Что бы вы хотели изменить или добавить в «Совёнке»?** Беритесь за то, что вам интересно. Хотите перерисовать текстуры домиков, изменить освещение на площади или придумать новое место в лагере? Будем рады и этим, и совершенно другим идеям.
 
-Для начала можно [улучшить подсказку поиска](https://github.com/ivan88899916/everlastingsummer-3d/issues/2), [проверить карту на телефоне](https://github.com/ivan88899916/everlastingsummer-3d/issues/8) или [нарисовать указатель к озеру](https://github.com/ivan88899916/everlastingsummer-3d/issues/14). Для последних двух задач достаточно комментария в GitHub.
+[Предложите идею или покажите набросок в Issues](https://github.com/ivan88899916/everlastingsummer-3d/issues/new/choose). Если уже что-то сделали, [откройте Pull Request](CONTRIBUTING.md#первый-pull-request) прямо из своего форка. Выбирать задачу из списка или заранее создавать свою не нужно.
 
-| Чем хочется заняться | Первый шаг |
-|---|---|
-| Тексты | Предложите улучшение подсказки или описания места в [Issues](https://github.com/ivan88899916/everlastingsummer-3d/issues/new/choose) |
-| Иллюстрации, звук и 3D | [Подготовьте эскиз или предмет с указанием источника](docs/assets.md) |
-| Код и графика | [Найдите нужную часть игры](docs/architecture.md) и запустите её локально |
-| Тестирование | [Пройдите один сценарий](CONTRIBUTING.md#что-проверить-вручную) и укажите устройство и браузер |
+Если ищете, с чего начать, загляните в [открытые задачи](https://github.com/ivan88899916/everlastingsummer-3d/issues) или [планы разработки](ROADMAP.md).
 
-[Как отправить вклад](CONTRIBUTING.md) · [Планы разработки](ROADMAP.md) · [Все задачи](https://github.com/ivan88899916/everlastingsummer-3d/issues)
+[Как внести изменения](CONTRIBUTING.md) · [Устройство игры](docs/architecture.md) · [Текстуры и другие ресурсы](docs/assets.md)
 
 ## Как играть
 
