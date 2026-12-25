@@ -54,6 +54,7 @@ function roof(w,d,h,rise,c=0x637380){
 }
 function building({label,sound,w,d,h=3.36,y=.51,door=0,leftEntry=null,front=[],back=[],left=[],right=[],col=0xe0c08b,mat=-6,insideColor=0xe5e0d3,rise=0,roofColor,roofMaker,trim=0,curtain=true,floorMat=-2,floorColor=0xb78a5a,porch=1.1,awning=0,porchWidth=3.4} ,fn){
  clear(0,-d/2+1.79,w+1.65,d+5.49);zone(0,-d/2,w,d,label,sound)
+ if(!layer)rooms.at(-1).entrance={door,porch,porchWidth,awning,y,h}
  deck(0,y,-d/2,w+.13,d+.134,floorColor,floorMat,y+.02)
  local(0,0,0,()=>{
  function wall(width,entry,win){hallWall(width,h,entry,win,col,mat,trim,curtain,insideColor)}
@@ -717,7 +718,7 @@ function sport(){
  })
  flat(0,.083,0,.109,26,white)
  hoop(0,.084,0,4.61,.056,ivory,36,1)
- oval(-.346,.195,.19,.132,.132,.132,white,10,6)
+ summerOnly(()=>oval(-.346,.195,.19,.132,.132,.132,white,10,6))
  dress(173853,()=>{
  both(s=>{
  bench(s*11.31,-16.79,0,3.49)

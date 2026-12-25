@@ -31,7 +31,7 @@ function plazaSpeech(group){
 let plazaLife
 function drawResidents(time){
  const cam=camera.position
- if(layer!==0||abs(cam.x-plaza.m*S)>52||abs(cam.z-plaza.n*S-8)>48){
+ if(snowSeason||layer!==0||abs(cam.x-plaza.m*S)>52||abs(cam.z-plaza.n*S-8)>48){
   if(plazaLife)plazaLife.hide()
   return
  }

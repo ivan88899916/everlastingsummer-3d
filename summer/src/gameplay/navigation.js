@@ -164,7 +164,7 @@ function* gridSearch(start,goal,res=.356){
 
 const legCache=new Map()
 function* subRoute(a,b){
- const k=[layer,danceActive(),a.x,a.z,a.feet,b.x,b.z,b.feet||b.base||0,b.r||0].join('/')
+ const k=[layer,danceActive(),typeof snowSeason!=='undefined'&&snowSeason,a.x,a.z,a.feet,b.x,b.z,b.feet||b.base||0,b.r||0].join('/')
  if(legCache.has(k))return legCache.get(k)
  let result=yield*gridSearch(a,b)
  if(legCache.size>352)legCache.clear()

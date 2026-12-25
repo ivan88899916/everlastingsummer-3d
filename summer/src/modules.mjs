@@ -20,6 +20,8 @@ export const modules = [
   'world/world.js',
   'gameplay/navigation.js',
   'gameplay/plaza-life.js',
+  'world/snow-sites.js',
+  'world/winter.js',
   'engine/shaders.js',
   'engine/fx.js',
   'engine/lighting.js',

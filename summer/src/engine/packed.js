@@ -19,7 +19,7 @@ function growBatch(g,requested){
  g.c=grow(g.c,Uint16Array,3)
  g.uv=grow(g.uv,Uint16Array,2)
  g.m=grow(g.m,Int8Array,1)
- g.i=grow(g.i,Uint32Array,2)
+ g.i=grow(g.i,Uint32Array,g.indexStride||2)
  g.capacity=capacity
 }
 function packedFace(g,a,b,c,d,n,col,mat,uv){

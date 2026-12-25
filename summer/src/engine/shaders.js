@@ -5,8 +5,10 @@ varying vec3 vN,vP,vC;
 varying vec2 vT;
 flat varying float id;
 uniform float clock;
+uniform bool campSnow;
 void main(){
  vT=uv; id=cell; vN=mat3(modelMatrix)*normal; vC=tint*4.;vP=(modelMatrix*vec4(position,1.)).xyz;
+ if(campSnow&&(cell==7.||cell==15.||cell==-30.)){gl_Position=vec4(2.,2.,2.,1.);return;}
  if(cell==-10.)vP.z+=.064*sin(position.x*4.+clock*3.);
  if(cell>=1.&&cell<=15.){
  // Long waves of wind across the grove, with faster movement at the tips.
@@ -23,6 +25,7 @@ varying vec2 vT;
 flat varying float id;
 uniform sampler2D atlas;
 uniform float clock,evening,night;
+uniform bool campSnow;
 vec4 samplePaint(float cell,vec2 coord){
  vec2 offset=vec2(mod(cell,8.),7.-floor(cell/8.));
  return texture2D(atlas,(offset+.01465+coord*.9707)*.125);
@@ -75,6 +78,15 @@ void main(){
  }
  col=mix(col,winter?vec3(.168,.438,.61):vec3(.047,.115,.228),night*.83);
  if(!coach)a*=1.-.427*night;
+ if(campSnow){
+  // Frost along the edges of each pane leaves the centre transparent.
+  vec2 rim=min(vT,1.-vT);
+  vec3 fern=texture2D(paint,vT*.77+vP.xz*.016).rgb;
+  float d=min(rim.x,rim.y);
+  float frost=1.-smoothstep(.006,.113,d+.084*(fern.r-.56)-.066*(1.-smoothstep(.01,.21,vT.y)));
+  col=mix(col,vec3(.76,.88,.99)*(.77+.33*fern.b-.32*night),frost);
+  a=mix(a,.72,frost);
+ }
  gl_FragColor=vec4(col,a);
 }
 `
@@ -137,6 +149,11 @@ void main(){
  if(texture2D(switches,vec2(vC.r,.5)).r<.5||(vP.x<88.&&vP.z>225.)||night+evening<.5||dist<2.4||dot(vN,V)<0.||winter)discard;
  float u=sin(floor(vP.x*.13)+floor(vP.z*.081));
  bool rearPane=abs(dot(vP.xz-vec2(226.044,96.048),vec2(-.17509,.98455))+15.33)<.566&&vP.x>215.&&vP.x<242.;
+ if(campSnow){
+  float rim=sin(3.14159*vT.x)*sin(3.14159*vT.y);
+  vec3 amber=mix(vec3(.96,.46,.19),vec3(1.,.846,.48),rim);
+  gl_FragColor=vec4(amber*(.87+.1*vT.y+.04*sin(vT.x*75.)),1.);return;
+ }
  if(u<-.31+.61*evening&&!rearPane)discard;
  if(rearPane)u=vP.x<222.?.809:-.47;
  float f=smoothstep(.05,.57,vT.y)*.34+.564+.094*sin(vT.x*61.);
@@ -163,6 +180,7 @@ void main(){
  if(vP.y<.15)col*=.864+1.119*(c.g-.5);
  }
  float sunlit=below?0.:visibility(vP,n);
+ ${snowLighting}
  vec2 trees=vec2(0.);
  float bounce=1.;
  if(!winter&&!below&&id!=-8.&&vP.y<3.4){
@@ -830,7 +848,7 @@ const skyFrag=`
 varying vec3 dir;
 uniform sampler2D clouds,sunsetArt,nightArt,roadSky,lakeSky;
 uniform float night,evening,clock;
-uniform bool winter,epilogue;
+uniform bool winter,epilogue,campSnow;
 uniform vec3 sun;
 // Three banks of apartment blocks in the distance, viewed from the square on the last day.
 float blockHash(float cell){return fract(sin(cell*73.983)*842.451);}
@@ -946,6 +964,14 @@ void main(){
  moon=mix(moon,texture2D(roadSky,uv).rgb,fade);
  }
  if(epilogue)c=distantCity(c,v);
+ if(campSnow){
+  float bank=smoothstep(.065,.58,h);
+  vec3 sky=mix(vec3(1.,.762,.593),vec3(.263,.369,.64),bank);
+  sky+=vec3(.159,.073,.048)*pow(max(0.,dot(v,normalize(vec3(.27,.14,-1.)))),12.);
+  dusk=sky+vec3(.126,.092,.087)*cloud-.043;
+  c=mix(vec3(.97,.89,.82),vec3(.291,.609,.844),bank)+.134*cloud;
+  moon+=vec3(.134,.128,.212)*(1.-bank);
+ }
  gl_FragColor=vec4(mix(mix(c,dusk,evening),moon,night),1.);
 }`
 const screenVert=`varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}`

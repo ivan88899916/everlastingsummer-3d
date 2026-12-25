@@ -70,7 +70,7 @@ function prepareLights(){
 function lightLevel(i){return lightingRow.image.data[i]/255}
 function lightingRoomAt(p){
  if(layer!==0)return null
- const here=rooms.find(r=>r.layer===0&&inside(r,p.x,p.z)&&r.sound!=='forest_day'&&r.sound!=='camp_center_day')
+ const here=rooms.find(r=>r.layer===0&&inside(r,p.x,p.z)&&(!snowSeason||r.sound!=='lake_shore_day')&&r.sound!=='forest_day'&&r.sound!=='camp_center_day')
  if(here){set('roomBlend',1);return here}
  // Reach full lighting before the first hinge movement. Distance rather
  // than elapsed time keeps fast runs, reversals and map jumps consistent.

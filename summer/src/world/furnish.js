@@ -50,6 +50,10 @@ function cushion(x,y,z,col){
  both(s=>tube([x-.144,y+.045,z+s*.068],[x+.173,y+.059,z+s*.059],.006,ivory))
 }
 function washFlow(x,y,z,h){
+ if(!layer)return summerOnly(()=>flowStream(x,y,z,h))
+ flowStream(x,y,z,h)
+}
+function flowStream(x,y,z,h){
  tube([x,y,z],[x,y-h,z],.012,0x9bd5e5,.007,6,-9,false)
  ribbon([[x-.009,y,z],[x-.009,y-h*.421,z+.002],[x-.007,y-h,z+.003]],.003,ivory,4)
  for(let i=0;i<17;i++){

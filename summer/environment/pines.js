@@ -40,6 +40,7 @@ function pilotTree(site,x,z,radius,small=false){
  },2)
  // Small, folded sprays are gathered on the end of each woody bough.
  function needles(p,a,w,gain){
+ if(typeof snowBranch==='function')snowBranch(...p,w,w*.64)
  local(p[0],p[2],a,()=>{
  const v=R(.22,.41)*w,k=R(.24,.35)*w,col=tone(white,gain*(site===1?.886:1))
  face([-.49*w,-k,-v],[.46*w,-k*.82,-v*.6],[.5*w,k*.76,.54*v],[-.47*w,k,.8*v],col,64)

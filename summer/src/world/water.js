@@ -13,6 +13,7 @@ function pier(x,z,w,d,y=.11,c=0xbf894a){
 function ceilDiv(x,y){return Math.ceil(x/y)}
 function skiff(x,z,a,c=0x8ec3c7){
  local(x,z,a,()=>{
+ if(!hinge&&typeof mooredBoats!=='undefined')mooredBoats.push([ox,oz,a0])
  const edges=[[-2.112,0],[-1.686,.452],[-1.002,.603],[.135,.666],[1.111,.615],[1.932,.459]]
  for(let i=1;i<edges.length;i++)both(s=>{
  let [z,w]=edges[i-1],[u,v]=edges[i],A=[s*w,-.392,z],B=[s*v,-.392,u]
@@ -186,6 +187,7 @@ function beach(){
  dress(712,()=>{tree(29.883*s,6.582,0,.887,-.516);shrub(29.354*s,6.328,3.638,2.953,3,-.704);for(let i=0;i<23;i++)grass(s*R(28.969,31.391),R(4.224,6.264),R(.782,1.383),i%3===0,-.312)})
  }
  })
+ summerOnly(()=>{
  const buoyZ=16.9
  for(let i=0;i<27;i++){
  let t=i*PI/26,x=30.5*cos(t),z=buoyZ+30*sin(t)
@@ -193,6 +195,7 @@ function beach(){
  pole(x,-.782,z,.327,.082,ivory,.311)
  if(i)tube([x,-.868,z],[30.5*cos((i-1)*PI/26),-.868,buoyZ+30*sin((i-1)*PI/26)],.021,white)
  }
+ })
  for(let i=-2;i<3;i++)recliner(15.87+i*1.71,-3.526)
  })
  at(406,569,-.245,()=>{

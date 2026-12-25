@@ -14,7 +14,7 @@ function nearCompanion(h){
  return false
 }
 
-function mountSession({feet,toast,resetInput,place}){
+function mountSession({feet,toast,resetInput,place,applySeason}){
  const el=id=>document.getElementById('net-'+id)
  const room=el('room'),form=el('form'),nick=el('name'),status=el('status'),list=el('list')
  const board=document.getElementById('map-board')
@@ -183,10 +183,11 @@ function mountSession({feet,toast,resetInput,place}){
   person.tag.removeFromParent();person.tag.material.map.dispose();person.tag.material.dispose()
   person.pin.remove();campers.delete(person.id)
  }
- function setSky(t){
+ function setSky(t,winter){
+  if(typeof winter==='boolean')applySeason(winter)
   if(t!==skyTime){forceShadow=true;toast(times[t])}
   skyTime=t;variations.delete(5);variations.delete(4);window.summer.time=t
-  status.textContent=times[t]+' · '+(host===id?(owner?'Вы владелец и ведущий. ':'Вы ведущий. ')+'Время суток — T, дискотека — P.':owner?'Вы владелец. Ведение передано.':'Время суток меняет ведущий.')
+  status.textContent=times[t]+' · '+(host===id?(owner?'Вы владелец и ведущий. ':'Вы ведущий. ')+'Сезон — Z, время — T, дискотека — P.':owner?'Вы владелец. Ведение передано.':'Сезон и время меняет ведущий.')
  }
  function moderate(action,target){
   if(!owner||!id||!target||socket?.readyState!==WebSocket.OPEN)return
@@ -227,7 +228,7 @@ function mountSession({feet,toast,resetInput,place}){
   cancelKick()
   const self=people.find(([key])=>key===id)
   reclaim.onclick=()=>moderate('lead',self?.[3])
-  setSky(msg.time)
+  setSky(msg.time,msg.winter)
   if(!wasHost&&owner&&host===id)toast('Вы вошли как владелец и стали ведущим')
   else if(wasHost===id&&host!==id)toast('Теперь ведёт '+people[0][1])
   else if(wasHost&&wasHost!==id&&host===id)toast('Теперь вы ведущий')
@@ -326,7 +327,7 @@ function mountSession({feet,toast,resetInput,place}){
     first=false;stage(true);room.close();send()
    }else if(msg.type==='roster')roster(msg)
    else if(msg.type==='poses'){msg.players.forEach(receive);mapPins()}
-   else if(msg.type==='sky')setSky(msg.time)
+   else if(msg.type==='sky')setSky(msg.time,msg.winter)
   }
   ws.onclose=async e=>{
    clearTimeout(timer)
@@ -376,6 +377,10 @@ function mountSession({feet,toast,resetInput,place}){
  return {
   jump(){epoch++;last=''},
   get online(){return !!id},
+  season(winter){
+   if(!id||host!==id){toast('Сезон меняет ведущий');return}
+   if(socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:'season',winter}))
+  },
   sky(code){
    if(code==='KeyB'){toast('Варианты сцены отключены в общей игре');return}
    if(!id||host!==id){toast('Время суток меняет ведущий');return}

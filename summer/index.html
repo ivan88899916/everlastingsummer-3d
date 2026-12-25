@@ -1031,6 +1031,21 @@
    .hud #action{max-width:calc(100vw - 108px);bottom:calc(var(--foot) + 160px);right:50%;transform:translateX(50%)}
  }
 }
+/* Keep the season switch near the map and clear of the mobile compass. */
+.seasons{display:flex;pointer-events:auto;gap:2px;padding:3px;border-radius:24px;background:#112d45d9;border:1px solid #ffffff54;box-shadow:0 2px 8px #10263826}
+.seasons button{display:flex;align-items:center;gap:6px;border:0;font:600 14px/1 "Segoe UI",sans-serif;color:#eef8ff;background:none;border-radius:21px;padding:0 13px;min-height:34px;cursor:pointer}
+.seasons svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.seasons button:hover{background:#ffffff25}
+.seasons button[aria-pressed=true]{color:#194256;background:#ffdf9c}
+.seasons [data-season=winter][aria-pressed=true]{background:#e2f4ff;color:#205782}
+.seasons button:focus-visible{outline:2px solid white}
+@media(pointer:coarse),(max-width:620px){
+ .seasons{position:absolute;left:0;top:104px;width:max-content}
+ .seasons button{min-height:38px;padding-inline:10px}
+}
+@media(pointer:fine) and (min-width:621px){
+ .hud:has(#net-open,#duo-button) .seasons{position:absolute;left:0;top:54px;width:max-content}
+}
 </style>
 </head>
 <body>
@@ -1044,6 +1059,10 @@
   <div class="hud">
     <!-- Top-Left: Map button (M) -->
     <div class="hud-top-left">
+      <div class="seasons" role="group" aria-label="Время года в лагере (Z)" title="Сменить сезон (Z)">
+        <button type="button" data-season="summer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg>Лето</button>
+        <button type="button" data-season="winter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v22M2.5 6.5l19 11m-19 0 19-11M9 3l3 3 3-3M9 21l3-3 3 3M3 10.2l3.8-1.3L6 5m12 14-.8-3.9 3.8-1.3M6 19l.8-3.9L3 13.8M21 10.2l-3.8-1.3L18 5"/></svg>Зима</button>
+      </div>
       <button id="btn-map" class="ctrl-btn" type="button" aria-label="Открыть карту лагеря (клавиша M)" title="Карта лагеря (M)"><span class="key-label">М</span><svg class="touch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg></button>
     </div>
 
@@ -1097,6 +1116,7 @@
         <li><span class="muted">Шаг вбок</span><span>A / D</span></li>
         <li><span class="muted">Поворот</span><span>← / →</span></li>
         <li><span class="muted">Карта лагеря</span><span>M</span></li>
+        <li><span class="muted">Лето / Зима</span><span>Z</span></li>
         <li><span class="muted">Время суток</span><span>T</span></li>
         <li><span class="muted">Гирлянды</span><span>P</span></li><li><span class="muted">Вариант сцены</span><span>B</span></li><li><span class="muted">Город за площадью</span><span>Y</span></li><li><span class="muted">Настройки</span><span>K</span></li>
       <li><span class="muted">Бег</span><span>Shift</span></li><li><span class="muted">Убрать маршрут</span><span>R</span></li><li><span class="muted">Переход</span><span>E</span></li><li><span class="muted">Фонарь</span><span>F</span></li><li><span class="muted">Свет в здании</span><span>L</span></li><li><span class="muted">Скрыть интерфейс</span><span>H</span></li><li><span class="muted">Звук</span><span>V</span></li><li><span class="muted">Полный экран</span><span>Enter</span></li></ul>

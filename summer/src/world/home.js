@@ -180,6 +180,7 @@ function cabin(n,kind=0){
  else if(n!==1)clear(0,-d/2+(n>=4&&n<=6||n>=18&&n<=21?-.5:.5),n===6?7.17:w+.79,d+3.4)
  zone(0,-d/2,w,d,name)
  rooms.at(-1).cabinNumber=n
+ rooms.at(-1).cabinFront={shape,door,h}
  if(kind){
  spot(name,door*.17,mt?5.374:dv?6.501:5.188,door*.393,0,mt?.129:dv?.091:.081,'Домики','ext_'+ref+'_day')
  spot(name+' · внутри',door*.376,-.112,0,-d,mt?-.143:-.125,'Комнаты','int_'+ref+'_day')

@@ -35,6 +35,10 @@ function detail(f,l=1){let prev=lod;lod=l;f();lod=prev}
 function named(n,f){let old=part;part=n;f();part=old}
 let hinge=null,variant=0
 // Positive groups appear in the selected story state. Negative groups are visible by default.
+function summerOnly(fn){
+ if(typeof document==='undefined'||typeof snowVariant==='undefined')fn()
+ else storyGroup(-snowVariant,fn)
+}
 function storyGroup(code,fn){
  const saved=variant
  variant=code;fn();variant=saved

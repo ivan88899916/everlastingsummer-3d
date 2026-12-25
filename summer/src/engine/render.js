@@ -33,6 +33,8 @@ async function initRender(){
  atlas.anisotropy=4
  for(const [k,v] of Object.entries({atlas,clouds,sunsetArt,nightArt,roadSky,lakeSky,canopy:undergrowth(),paneCount:0,panePos:Array.from({length:12},()=>new T.Vector3()),paneDir:Array.from({length:12},()=>new T.Vector4()),paint:noise(),sun:lightDir,depthSun:shadow.depthTexture,sunMatrix:new T.Matrix4(),night:0,evening:0,clock:0,shadowSize:2048,lakeTex:null,lakeMatrix:new T.Matrix4(),reflecting:false,waterReflection:false,lamps:Array.from({length:10},()=>new T.Vector3()),radii:Array(10).fill(0),fogRange:112,below:false,winter:false,torch:false,party:false,garlands:false,mist:false,epilogue:false,colorTex:target.texture,zTex:target.depthTexture,pixel:new T.Vector2()}))set(k,v)
  set('windOffset',new T.Vector2())
+ set('campSnow',false)
+ buildSnow()
  prepareLights()
  function material(v,f){return new T.ShaderMaterial({uniforms:uni,side:T.DoubleSide,vertexShader:v,fragmentShader:f})}
  const mat=material(vertex,mainFrag),glazing=material(vertex,glassFrag)
@@ -48,7 +50,7 @@ async function initRender(){
  if(g.hinge)hingeGroups.push(g)
  else{
   mesh.matrixAutoUpdate=false
-  if(g.lod===0&&g.layer===0){
+  if(g.lod===0&&g.layer===0&&g.variant!==snowVariant){
    g.views=[geo,remoteMesh(geo,.026),remoteMesh(geo,.129)]
   }
  }
@@ -73,7 +75,7 @@ function prepareEco(){
   const geo=g.views?.[0]||g.mesh.geometry
   geo.computeBoundingBox()
   g.box=geo.boundingBox.expandByScalar(.15)
-  if(g.lod===0){
+  if(g.lod===0&&g.variant!==snowVariant){
    g.views??=[geo,remoteMesh(geo,.026),remoteMesh(geo,.129)]
    g.views.push(remoteMesh(g.views[2],.46))
   }
@@ -149,6 +151,7 @@ function draw(time){
  }
  launch.visible=!!ride;const p=camera.position,delta=clamp(time-lastDraw,0,.075);lastDraw=time
  uni.windOffset.value.set(.042*sin(time*1.18)+.013*sin(time*2.37),.022*cos(time*.86))
+ set('campSnow',snowSeason&&layer===0)
  set('clock',time);set('night',period===2||layer===2?1:0);set('evening',period===1&&layer!==2?1:0)
  set('below',layer===1);set('winter',layer===2);set('torch',torch);set("party",party&&layer===0);set('garlands',party&&layer===0&&!variations.has(5));set("epilogue",epilogue&&layer===0);
  set('mist',variations.has(4)&&period===2&&layer===0)
@@ -195,12 +198,13 @@ function draw(time){
  const interior=eco&&room&&roomWindows.get(room).length&&inside(room,p.x,p.z,-.5)
  const limits=layer===1?[42,16,10,25]:layer===2?[100,19,12,32]:interior?[44,13,8,21]:[82,16,9,28]
  for(let g of chunks.values()){
- if(g.layer!==layer){g.mesh.visible=g.show=false;continue}
+ const seasonal=g.variant===snowVariant||g.variant===snowCoach||g.variant===-snowVariant
+ if(g.layer!==layer||seasonal&&(snowSeason!==(g.variant>0)||g.variant===snowCoach&&variations.has(7))){g.mesh.visible=g.show=false;continue}
  let d=eco&&g.box?g.box.distanceToPoint(p):p.distanceTo(g.bound.center)-g.bound.radius
  if(eco&&g.lod!==horizonLOD){
   if(d>limits[g.lod]){g.mesh.visible=g.show=false;continue}
  }
- g.show=g.layer===layer&&(!g.variant||(g.variant===6?party:g.variant===-6?period!==2:variations.has(abs(g.variant))===(g.variant>0)))&&(g.lod===horizonLOD||d<([quality===0?124:203,quality===0?24:52,quality===0?15:32,quality===0?38:72][g.lod]))
+ g.show=g.layer===layer&&(!g.variant||seasonal||(g.variant===6?party:g.variant===-6?period!==2:variations.has(abs(g.variant))===(g.variant>0)))&&(g.lod===horizonLOD||d<([quality===0?124:203,quality===0?24:52,quality===0?15:32,quality===0?38:72][g.lod]))
  if(g.views&&g.show){
  const distance=d*(quality===0?1.63:quality===2?.731:1)
  const level=eco?(d<9?0:d<24?1:d<48?2:3):g.layer===0?(distance<32?0:distance<72?1:2):0
@@ -235,7 +239,7 @@ function draw(time){
 // A small planar reflection pass confined to the lake. Winter, mines and
 // economy mode skip it. Geometry with no contribution to the horizon is culled.
 function drawReflection(p){
- const active=quality>0&&layer===0&&camera.rotation.x<.8&&(p.z>144&&p.x>102&&p.x<450||inPoolArea(p.x,p.z)&&poolRadius(p.x,p.z)<1.91)
+ const active=quality>0&&layer===0&&camera.rotation.x<.8&&(!snowSeason||p.z>144)&&(p.z>144&&p.x>102&&p.x<450||inPoolArea(p.x,p.z)&&poolRadius(p.x,p.z)<1.91)
  set('waterReflection',active)
  if(!active)return
  const mirror=lakeCamera

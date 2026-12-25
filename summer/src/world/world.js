@@ -42,6 +42,7 @@ function height(x,z,feet=0){
 }
 function blocked(x,z,h=height(x,z),r=.238){
  if(!layer&&(x<-37||x>488||z<-10||z>293||h<-.81))return true
+ if(!layer&&typeof snowSeason!=='undefined'&&snowSeason&&snowSolids.some(a=>inside(a,x,z,r)))return true
  if(!layer&&danceActive()&&danceSolids.some(a=>inside(a,x,z,r)))return true
  for(let a of sector(x,z).solid)if(layer===a.layer&&a.h>h+.26&&a.b<h+1.66&&inside(a,x,z,r))return true
  return false

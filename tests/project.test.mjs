@@ -36,6 +36,24 @@ test('the location and environment edits produce a valid scene', () => {
   new Function(source)
 })
 
+test('snow stays on the surface and decorations leave the spawns open', () => {
+  const result = Function('authoring', scene(true) + `
+    build()
+    const originalSeed = seed
+    buildSnow()
+    const batches = [...chunks.values()].filter(g => g.variant===snowVariant || g.variant===snowCoach)
+    for (const g of batches) {
+      if (g.layer || g.elements>g.i.length || g.vertices>g.capacity) throw Error('Invalid snow batch')
+      if (!g.p.subarray(0,g.vertices*3).every(Number.isFinite)) throw Error('Invalid snow position')
+      for (let i=0;i<g.elements;i++) if (g.i[i]>=g.vertices) throw Error('Invalid snow index')
+    }
+    const blockedSpawns = places.filter(p => !p.layer && snowSolids.some(s => inside(s,p.x,p.z,.24)))
+    return {count:batches.length, blocked:blockedSpawns, sameSeed:seed===originalSeed}
+  `)()
+  assert.ok(result.count>0 && result.sameSeed)
+  assert.deepEqual(result.blocked, [])
+})
+
 test('sound files can be included in both local and online builds', () => {
   const dir = new URL('assets/sound/', root)
   const files = readdirSync(dir).filter(file => file.endsWith('.ogg'))

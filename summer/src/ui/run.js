@@ -34,14 +34,15 @@ async function main(){
  await initRender()
  await campCast.init({loader,camera,uni})
  const start=new URLSearchParams(location.hash.slice(1))
- const view=Number(start.get('view')),atTime=Number(start.get('time'))
+ snowSeason=start.get('season')!=='summer'
+ const view=Number(start.get('view')),atTime=Number(start.get('time')??(snowSeason?1:0))
  period=[1,2,3].includes(atTime)?min(atTime,2):0;party=atTime===3;epilogue=atTime===4
  go(places[view]?view:0)
  if(typeof restoreWalkView==='function')restoreWalkView(start)
  setSceneOption(Number(start.get('variant')),true)
  if(start.has('lights'))switchCircuit(start.get('lights')==='1')
  torch=start.get('torch')==='1'
- window.summer={walkEyeHeight,places,go,draw,switchCircuit,setSceneOption,get variations(){return [...variations]},set torch(v){torch=v},get torch(){return torch},camera,blocked,height,collisions,links,rooms,get stats(){return stats},set time(x){period=x===4?0:Math.min(x,2);party=x===3;epilogue=x===4},set quality(x){quality=x;fit()},get layer(){return layer}}
+ window.summer={get season(){return snowSeason?'winter':'summer'},walkEyeHeight,places,go,draw,switchCircuit,setSceneOption,get variations(){return [...variations]},set torch(v){torch=v},get torch(){return torch},camera,blocked,height,collisions,links,rooms,get stats(){return stats},set time(x){period=x===4?0:Math.min(x,2);party=x===3;epilogue=x===4},set quality(x){quality=x;fit()},get layer(){return layer}}
  Object.defineProperty(window.summer,'plaza',{get:()=>plazaLife?.snapshot()??null})
  if(typeof restoreWalkView==='function'||!location.search.includes('test'))play()
  else {draw(0);document.body.classList.add('ready');document.querySelector('.hud').hidden=true;document.querySelector('.walk-haze').hidden=true}

@@ -78,14 +78,14 @@ export class Camp extends DurableObject {
   super(ctx,env)
   this.budget=new DailyBudget(ctx.storage.kv,Date.now())
   this.mode=policy(this.budget.used).mode
-  this.time=0;this.serial=0
+  this.time=0;this.winter=true;this.serial=0
   this.players=new Map()
   this.devices=ctx.storage.kv.get('owner-devices')||[]
   const restored=ctx.getWebSockets().map(ws=>[ws,ws.deserializeAttachment()])
     .filter(([ws,p])=>ws.readyState===1&&p).sort((a,b)=>a[1].id-b[1].id)
   for(const [ws,p] of restored){
    this.players.set(ws,p)
-   this.serial=p.id;this.time=p.time
+   this.serial=p.id;this.time=p.time;this.winter=p.winter??true
   }
   ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping','pong'))
  }
@@ -200,7 +200,7 @@ export class Camp extends DurableObject {
     this.broadcast({type:'quota',now,resetAt:this.budget.info(now).resetAt})
     for(const peer of this.players.keys())peer.close(4007,'daily budget')
     this.players.clear()
-    this.time=0
+    this.time=0;this.winter=true
    }else this.broadcast({type:'rate',mode,interval})
   }
   // Coalesce writes, including joins. No permanent timer prevents hibernation.
@@ -268,13 +268,13 @@ export class Camp extends DurableObject {
   })
  }
  roster(){
-  if(!this.players.size)this.time=0
+  if(!this.players.size){this.time=0;this.winter=true}
   const leader=this.leader()
   const people=[...this.players.values()]
   // Keep the leader first for older clients, without disturbing join order.
   if(leader&&leader!==people[0])people.unshift(...people.splice(people.indexOf(leader),1))
   const owners=people.filter(p=>p.owner).map(p=>p.id)
-  this.broadcast({type:'roster',time:this.time,capacity:this.capacity(),owner:owners[0]||0,owners,...policy(this.budget.used),
+  this.broadcast({type:'roster',time:this.time,winter:this.winter,capacity:this.capacity(),owner:owners[0]||0,owners,...policy(this.budget.used),
    people:people.map(p=>[p.id,p.name,p.color,p.ref])})
   this.schedule()
  }
@@ -316,7 +316,7 @@ export class Camp extends DurableObject {
   let color=0
   while(used.some(p=>p.color===color))color++
   if(owner)this.delegate(null)
-  const p={id:++this.serial,ref:crypto.randomUUID(),name,color,owner,time:this.time,since:Date.now(),seen:Date.now(),count:0,
+  const p={id:++this.serial,ref:crypto.randomUUID(),name,color,owner,time:this.time,winter:this.winter,since:Date.now(),seen:Date.now(),count:0,
    resume:typeof resume==='string'&&resume.length===36?resume:null}
   this.players.set(ws,p)
   ws.serializeAttachment(p)
@@ -342,14 +342,20 @@ export class Camp extends DurableObject {
   if(++p.count>cap)return ws.close(1008,'rate')
   if(data?.type==='chat')return this.chat(ws,p,data)
   if(data?.type==='moderate')return this.moderate(ws,p,data)
-  if(data?.type==='sky'){
-   if(this.leader()===p&&[0,1,2,3,4].includes(data.time)&&Date.now()-(p.skyAt||0)>600){
-    this.time=data.time;p.skyAt=Date.now()
-    for(const [peer,state] of this.players){
-     state.time=this.time;peer.serializeAttachment(state)
-    }
-    this.broadcast({type:'sky',time:this.time})
+  if(data?.type==='sky'||data?.type==='season'){
+   if(this.leader()!==p)return
+   const now=Date.now()
+   if(data.type==='season'){
+    if(typeof data.winter!=='boolean'||now-(p.seasonAt||0)<600)return
+    this.winter=data.winter;p.seasonAt=now
+   }else{
+    if(![0,1,2,3,4].includes(data.time)||now-(p.skyAt||0)<600)return
+    this.time=data.time;p.skyAt=now
    }
+   for(const [peer,state] of this.players){
+    state.time=this.time;state.winter=this.winter;peer.serializeAttachment(state)
+   }
+   this.broadcast({type:'sky',time:this.time,winter:this.winter})
    return
   }
   if(!valid(data))return ws.close(1008,'pose')

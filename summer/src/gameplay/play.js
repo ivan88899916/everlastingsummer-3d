@@ -50,7 +50,7 @@ function play(){
  let indoor=rooms.find(r=>r.layer===layer&&inside(r,x,z)&&(layer!==2||abs(r.base-feet)<2.7))
  let surface=layer===1?(z<27?'wood':'path'):layer===2?(indoor?'wood':'snow'):
  indoor&&!['forest_day','camp_center_day','lake_shore_day'].includes(indoor.sound)?(indoor.sound==='dining_hall_empty'?'path':'wood'):
- feet>.097&&sector(x,z).floor.some(f=>inside(f,x,z))?'wood':
+ snowSeason?'snow':feet>.097&&sector(x,z).floor.some(f=>inside(f,x,z))?'wood':
  onFootpath(x,z)||hypot(x-225,z-110)<18?'path':'grass'
  const buf=footsteps[surface]
  if(!buf||stepAudio.state!=='running')return
@@ -75,6 +75,7 @@ function play(){
  overlaySound='';overlayVolume=0
  const tap=places[29],d=hypot(x-tap.x,z-tap.z)
  if(ride){overlaySound='rowboat_loop';overlayVolume=.29}
+ else if(snowSeason&&!layer)return
  else if(layer===0&&d<14){overlaySound='water_sink_stream';overlayVolume=.26*clamp((14-d)/9)}
  else if(layer===0&&inPoolArea(x,z)&&poolRadius(x,z)<1.72){
  overlaySound=['lake_shore_day','lake_shore_evening','lake_shore_night'][period]
@@ -137,7 +138,7 @@ function play(){
  function tickAudio(settle=false){
  if(!soundButton)return
  for(let [name,a] of sounds){
- let dest=muted?0:name===blend?.46:name===overlaySound?overlayVolume:0
+ let dest=muted?0:name===blend?(name==='cold_wind_loop'&&!layer?.19:.46):name===overlaySound?overlayVolume:0
  a.volume=settle?dest:clamp(a.volume+clamp(dest-a.volume,-dt*.51,dt*.36),0,.46)
  if(!dest&&a.volume<=.001){a.pause();sounds.delete(name)}
  }
@@ -199,11 +200,13 @@ function play(){
  else if(v<114&&u>617&&u<699)name='Эстрада'
  else if(u>725&&v<370)name='Спортгородок'
  if(!layer&&!area)name=yardAt(x,z)||name
+ if(snowSeason&&!layer&&(!area||['camp_center_day','forest_day','lake_shore_day'].includes(song)))song='cold_wind_loop'
  if(period!==0&&song.endsWith('_day')){
  let alt=song.replace('_day',period===1?'_evening':'_night')
  if(SOUNDS[alt])song=alt
  else if(period===2)song=area?'int_cabin_night':'camp_center_night'
  }
+ if(snowSeason&&!layer&&name==='Футбольное поле')name='Каток'
  if(name!==lastName){
  lastName=name;$('current-loc-name').textContent=name;announce=1.6;hud.classList.add('announce')
  }
@@ -344,6 +347,32 @@ function play(){
  }
  updateGraphics()
  $('btn-quality').onclick=()=>touchScreen?chooseQuality((quality+1)%3):$('btn-help').click()
+ const field=places.findIndex(p=>p.name==='Футбольное поле')
+ function seasonUI(){
+  if(field>=0){
+   const label=snowSeason?'Каток · футбольное поле':places[field].name
+   searchNames[field]=normalizeName(label+' '+places[field].group)
+   cards[field].querySelector('.loc-card-title').textContent=label
+   for(const [pin,i] of pins)if(i===field){
+    pin.lastElementChild.textContent=snowSeason?'Каток':label
+    pin.setAttribute('aria-label',label)
+   }
+  }
+  for(const b of document.querySelectorAll('[data-season]'))b.setAttribute('aria-pressed',String(snowSeason===(b.dataset.season==='winter')))
+ }
+ function chooseSeason(on){
+  if(layer!==0){toast('Сезон меняется в лагере');return}
+  if(on===snowSeason)return
+  if(session?.season&&session.online)return session.season(on)
+  applySeason(on)
+ }
+ function applySeason(on){
+  if(snowSeason===on)return
+  snowSeason=on;forceShadow=true
+  seasonUI();ambient();refreshStill()
+ }
+ seasonUI()
+ for(const b of document.querySelectorAll('[data-season]'))b.onclick=()=>chooseSeason(b.dataset.season==='winter')
  $('btn-sky').onclick=()=>{
  if(layer!==0){toast('Время суток меняется в лагере');return}
  if(session?.online)return session.sky('time')
@@ -428,6 +457,7 @@ function play(){
  case 'KeyY':if(layer===0){epilogue=!epilogue;party=false;period=0;toast(epilogue?'Город за площадью':'Обычный горизонт')}break
  case 'KeyB':toast(toggleSceneObject());break
  case 'KeyP':if(layer===0){epilogue=false;party=variations.has(5)||!party;variations.delete(5);period=2;toast(party?'Гирлянды на площади':'Гирлянды выключены')}break
+ case 'KeyZ':chooseSeason(!snowSeason);break
  case 'KeyT':$('btn-sky').click();break
  case 'KeyL':{
  let result=switchCircuit()
@@ -452,7 +482,7 @@ function play(){
  for(const li of help.querySelectorAll('li')){
  const hotkey=li.lastElementChild.textContent.trim()
  if(touchScreen&&(hotkey==='H'||hotkey==='K')){li.hidden=true;continue}
- if(!['M','T','P','Y','K','R','E','F','L','V','Enter','B'].includes(hotkey)&&!(hotkey==='Shift'&&matchMedia('(pointer:coarse)').matches))continue
+ if(!['M','T','Z','P','Y','K','R','E','F','L','V','Enter','B'].includes(hotkey)&&!(hotkey==='Shift'&&matchMedia('(pointer:coarse)').matches))continue
  const button=document.createElement('button')
  button.type='button';button.className='shortcut'
  while(li.firstChild)button.append(li.firstChild)
@@ -462,9 +492,9 @@ function play(){
  runShortcut=button;button.setAttribute('aria-pressed','false');button.onclick=toggleRun
  }else button.onclick=()=>{command(hotkey==='Enter'?hotkey:'Key'+hotkey);button.blur()}
  }
- let previousParty=false
+ let previousParty=false,previousSnow=false
  const session=typeof mountSession==='function'?mountSession({
-   feet:()=>feet,toast,resetInput,
+   feet:()=>feet,toast,resetInput,applySeason,
    place(x,y,z,yaw){
      resetInput();guide.cancel();ride=null
      cam.set(x,y+walkEyeHeight,z);rot.set(-.12,yaw,0,'YXZ')
@@ -515,11 +545,12 @@ function play(){
  // Carry the fractional remainder across refreshes (e.g. 144 Hz displays).
  nextDraw=(nextDraw&&now-nextDraw<interval?nextDraw:now)+interval
  dt=prev?min(.083,(now-prev)*.001):0;prev=now
- if(party!==previousParty){
+ if(party!==previousParty||snowSeason!==previousSnow){
+ previousSnow=snowSeason
  previousParty=party
  if(layer===0){
- if(party&&danceSolids.some(r=>inside(r,cam.x,cam.z,.24))){
- // If tables are unfolded around the viewer, step to the nearest free edge.
+ if(party&&danceSolids.some(r=>inside(r,cam.x,cam.z,.24))||snowSeason&&snowSolids.some(r=>inside(r,cam.x,cam.z,.24))){
+ // If seasonal props or tables appear around the viewer, step to the nearest free edge.
  find:for(let i=1;i<=16;i++)for(let j=0;j<16;j++){
  let t=j*TAU/16,x=cam.x+.105*i*sin(t),z=cam.z+.105*i*cos(t),h=height(x,z)
  if(!blocked(x,z,h,.271)){cam.x=x;cam.z=z;feet=h;break find}

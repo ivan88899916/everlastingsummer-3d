@@ -75,7 +75,7 @@ function lakesidePines(){
  groveFloor([[30,47,8.58,18.28,179],[52,28,18,6,98],[59,67,17,5,120],[78,55,7,11,141]])
  },0)
  forestTrailTrees()
- reedsAndLilies()
+ summerOnly(reedsAndLilies)
 }
 
 function forestTrailTrees(){

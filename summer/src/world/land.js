@@ -200,6 +200,7 @@ function grass(x,z,size=1,flower=false,y=0){
  },y)
 }
 function crown(x,y,z,w,h,tex,tint=1){
+ if(typeof snowBranch==='function')snowBranch(x,y,z,w,h)
  let a=rand()*PI
  for(let i=0;i<3;i++)local(x,z,a+i*PI/3,()=>{
  const t=w*R(-.43,.43)
@@ -246,6 +247,7 @@ function crownVolume(lean,high,base,r,tex,shape,n){
  }
 }
 function bough(x,y,z,w,h,tex,tint){
+ if(typeof snowBranch==='function')snowBranch(x,y,z,w,h)
  const a=rand()*PI
  for(let j=0;j<3;j++){
  const tilt=R(-.28,.28)*w

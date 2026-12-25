@@ -1,7 +1,7 @@
-const campBenches=[]
+const campBenches=[],campLamps=[]
 function bench(x,z,a=0,len=2){
  local(x,z,a,()=>{
- campBenches.push(rect(0,0,len,.52))
+ if(!layer)campBenches.push(rect(0,0,len,.52))
  obstacle(0,0,len,.52)
  both(s=>{
  let u=(len/2-.18)*s
@@ -14,6 +14,7 @@ function bench(x,z,a=0,len=2){
 }
 function lamp(x,z,h=3.75){
  local(x,z,0,()=>{
+ if(!layer)campLamps.push([...xyz([0,0,0]),h])
  pole(0,0,0,.115,.22,ink,.086);pole(0,.15,0,.06,h-.16,iron,.036)
  pole(0,h-.19,0,.079,.18,brass,.16,6)
  pole(0,h,0,.139,.32,0xffefb0,.196,6,-9);pole(0,h+.32,0,.28,.155,ink,.036,6)
