@@ -14,6 +14,8 @@
 
 Выберите [свободную задачу](https://github.com/ivan88899916/everlastingsummer-3d/issues), напишите в ней, что хотите сделать, и покажите первый результат. Правки принимаем через Pull Request из вашего форка. Для идеи, рисунка или отчёта об ошибке достаточно [создать обращение](https://github.com/ivan88899916/everlastingsummer-3d/issues/new/choose).
 
+Для начала можно [улучшить подсказку поиска](https://github.com/ivan88899916/everlastingsummer-3d/issues/2), [проверить карту на телефоне](https://github.com/ivan88899916/everlastingsummer-3d/issues/8) или [нарисовать указатель к озеру](https://github.com/ivan88899916/everlastingsummer-3d/issues/14). Для последних двух задач достаточно комментария в GitHub.
+
 | Чем хочется заняться | Первый шаг |
 |---|---|
 | Тексты | Предложите улучшение подсказки или описания места в [Issues](https://github.com/ivan88899916/everlastingsummer-3d/issues/new/choose) |
