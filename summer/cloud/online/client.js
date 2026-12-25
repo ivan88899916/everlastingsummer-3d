@@ -23,7 +23,7 @@ function mountSession({feet,toast,resetInput,place,applySeason}){
  const angle=a=>atan2(sin(a),cos(a)),r=n=>round(n*1000)/1000
  const tint=i=>'hsl('+round(i*137.508%360)+',74%,46%)'
  const times=['День','Закат','Ночь','Дискотека','Город за площадью']
- let socket,id=0,host=0,skyTime=0,first=true,epoch=0,last='',since=0,retry,attempt=0,capacity=20
+ let socket,id=0,host=0,skyTime=period,first=true,epoch=0,last='',since=0,retry,attempt=0,capacity=20
  let resume=crypto.randomUUID()
  let received=0
  let owner=false
@@ -184,9 +184,10 @@ function mountSession({feet,toast,resetInput,place,applySeason}){
   person.pin.remove();campers.delete(person.id)
  }
  function setSky(t,winter){
-  if(typeof winter==='boolean')applySeason(winter)
-  if(t!==skyTime){forceShadow=true;toast(times[t])}
+  // The player may have changed the local time just before joining.
+  if(t!==(party?3:epilogue?4:period)){forceShadow=true;toast(times[t])}
   skyTime=t;variations.delete(5);variations.delete(4);window.summer.time=t
+  if(typeof winter==='boolean')applySeason(winter)
   status.textContent=times[t]+' · '+(host===id?(owner?'Вы владелец и ведущий. ':'Вы ведущий. ')+'Сезон — Z, время — T, дискотека — P.':owner?'Вы владелец. Ведение передано.':'Сезон и время меняет ведущий.')
  }
  function moderate(action,target){

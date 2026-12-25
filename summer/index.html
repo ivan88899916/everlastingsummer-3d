@@ -314,6 +314,7 @@
 
     /* Bottom HUD bar: Current location & subtle controls hint */
     .hud-bottom-left {
+      max-width: calc(100vw - 626px);
       position: absolute;
       bottom: 22px;
       left: 22px;
@@ -324,6 +325,7 @@
     }
 
     .location-pill {
+      max-width: 100%;
       padding: 10px 16px;
       border-radius: var(--radius-glass);
       background: var(--glass-ctrl);
@@ -355,9 +357,17 @@
     }
 
     .location-meta {
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 1px;
+    }
+
+    .location-time {
+      border-left: 1px solid #16263342;
+      margin-left: 4px;
+      padding-left: 14px;
+      flex-shrink: 0;
     }
 
     .location-label {
@@ -368,6 +378,9 @@
     }
 
     .location-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       font-size: 15px;
       line-height: 19px;
       color: var(--ink);
@@ -409,6 +422,20 @@
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    button.key-hint {
+      pointer-events: auto;
+      cursor: pointer;
+      border: 0;
+      font-family: inherit;
+    }
+    button.key-hint:hover { background: var(--glass-ctrl-hover); }
+    button.key-hint:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+    button.key-hint:active { transform: scale(.98); }
+    @media (max-width: 960px) and (pointer:fine) {
+      .key-hint { padding-inline: 8px; gap: 5px; }
+      .hud-bottom-left { max-width: calc(100vw - 545px); }
     }
 
     .kbd {
@@ -820,9 +847,12 @@
         bottom: 12px;
         left: 12px;
       }
-      .hud-bottom-right {
-        display: none;
-      }
+      .hud-bottom-right { right: 12px; bottom: 12px; }
+      .hud-bottom-right div.key-hint { display: none; }
+      .hud-bottom-left { max-width: calc(100vw - 168px); }
+      .location-pill { padding-inline: 10px; gap: 6px; }
+      .location-time { padding-left: 8px; }
+      .location-dot { display: none; }
       .intro-card {
         top: 60px;
         min-height: 180px;
@@ -969,7 +999,7 @@
  .hud-top-left{left:var(--left)}
  .hud-top-right{right:calc(var(--right) + 50px);gap:6px}
  .hud-mid-right{right:var(--right)}
- .hud .ctrl-btn,.hud .location-pill,.hud #time-pill,.hud #toast{
+ .hud .ctrl-btn,.hud .location-pill,.hud #toast{
    background:var(--lagoon);color:var(--paper);font:600 14px/1.1 "Segoe UI",sans-serif;
    backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:14px
  }
@@ -978,14 +1008,15 @@
  .hud .speaker-icon{color:inherit;width:21px;height:21px}
  .touch-icon{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
  .hud-bottom-left{left:calc(var(--left) + 6px + 44px);display:block;max-width:calc(100vw - var(--left) - var(--right) - 259px)}
- .hud .location-pill{height:44px;padding:0 8px 15px;max-width:100%;width:100%}
- .location-meta{min-width:0;display:block}
+ .hud .location-pill{height:44px;padding:0 8px;width:100%;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+ .hud .location-time{border:0;margin:0;padding:0}
+ .location-meta{display:block;max-width:100%}
  .hud .location-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;color:inherit}
- .hud #time-pill{position:absolute;bottom:6px;left:10px;color:#cce8f2;font:12px/1 "Segoe UI",sans-serif;background:none;padding:0;pointer-events:none}
+ .hud #time-pill{color:#cce8f2;font:12px/1.1 "Segoe UI",sans-serif}
  .hud .compass{position:fixed;top:calc(var(--top) + 55px);left:calc(var(--left) + 6px);width:32px;height:32px;background:var(--lagoon);border-radius:50%;justify-content:center;padding:0}
  .compass-letter{display:none}
  .compass-needle-wrap path{fill:var(--sun)}
- .hud #toast{top:calc(var(--top) + 98px);max-width:92vw;white-space:normal;text-align:center}
+ .hud #toast{top:calc(var(--top) + 158px);max-width:92vw;white-space:normal;text-align:center}
  .hud .guide{top:calc(var(--top) + 52px);max-width:calc(100vw - 108px);padding-block:0}
  .guide-stop{min-width:38px;min-height:38px}
  .hud #action{bottom:calc(var(--foot) + 10px);max-width:calc(100vw - 164px);height:auto;min-height:46px;white-space:normal;padding:6px 10px;font-size:14px;line-height:1.15}
@@ -1024,7 +1055,6 @@
    .hud #btn-quality{width:46px;padding-inline:3px}
    .hud-bottom-left{left:calc(var(--left) + 45px);max-width:calc(100vw - var(--left) - var(--right) - 228px)}
    .hud .location-pill{padding-inline:5px;font-size:12px}
-   .hud #time-pill{left:5px}
    .map-title-group h2{display:none}
    .sheets{gap:5px;font-size:12px}
    .map-tools button{font-size:13px}
@@ -1066,7 +1096,7 @@
       <button id="btn-map" class="ctrl-btn" type="button" aria-label="Открыть карту лагеря (клавиша M)" title="Карта лагеря (M)"><span class="key-label">М</span><svg class="touch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg></button>
     </div>
 
-    <!-- Top-Right: Sound & Time of day (S) -->
+    <!-- Top right controls -->
     <div class="hud-top-right">
       <button id="btn-quality" class="ctrl-btn" type="button" aria-label="Графика">Сред.</button>
       <button id="btn-sound" class="ctrl-btn" type="button" aria-label="Включить или выключить звук леса" aria-pressed="false" title="Звук окружения">
@@ -1076,7 +1106,6 @@
           <path id="sound-wave-2" d="M19 5a9.5 9.5 0 0 1 0 14" opacity="0.35"></path>
         </svg>
       </button>
-      <button id="btn-sky" class="ctrl-btn" type="button" aria-label="Сменить время суток (клавиша T)" title="Смена времени суток (T)"><span class="key-label">T</span><svg class="touch-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg></button>
     </div>
 
     <!-- Mid-Right: Controls help (K) & Live Compass -->
@@ -1127,14 +1156,18 @@
 
     <!-- Bottom-Left: Current Location & Time -->
     <div class="hud-bottom-left">
-      <button id="location-pill" class="location-pill" type="button" aria-label="Текущая локация — открыть карту">
+      <button id="location-pill" class="location-pill" type="button" aria-labelledby="current-loc-name time-pill map-action" title="Открыть карту (M)">
         <span class="location-dot" aria-hidden="true"></span>
         <span class="location-meta">
           <span class="location-label">Локация</span>
           <span id="current-loc-name" class="location-name">Ворота лагеря</span>
         </span>
+        <span class="location-meta location-time">
+          <span class="location-label" id="time-label">Время суток</span>
+          <span id="time-pill" class="location-name">Закат</span>
+        </span>
+        <span id="map-action" hidden>Открыть карту</span>
       </button>
-      <div id="time-pill" class="time-pill">День</div>
     </div>
 
     <!-- Bottom-Right: Compact key hints -->
@@ -1142,6 +1175,7 @@
       <div class="key-hint"><span class="kbd">Клик</span> Обзор</div>
       <div class="key-hint"><span class="kbd">WASD</span> Шаг</div>
       <div class="key-hint"><span class="kbd">M</span> Карта</div>
+      <button id="btn-sky" class="key-hint" type="button" aria-label="Сменить время суток (клавиша T)" aria-keyshortcuts="T" title="Сменить время суток (T)"><span class="kbd key-label">T</span><span class="key-label">Время суток</span><svg class="touch-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg></button>
       <div class="key-hint"><span class="kbd">Q</span> Графика</div>
     </div>
   </div>

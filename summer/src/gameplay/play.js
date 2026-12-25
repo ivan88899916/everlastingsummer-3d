@@ -164,6 +164,8 @@ function play(){
  function ambient(){
  let x=cam.x,z=cam.z,u=x/S,v=z/S
  if(soundButton)effectsAt(x,z)
+ $('time-label').textContent=layer?'Зона':'Время суток'
+ $('time-pill').textContent=layer===2?'Зима':layer===1?'Под землёй':['День','Закат','Ночь'][period]
  if(ride){
  lastSong='boat_station_day';audio(period===2?'boat_station_night':lastSong)
  $('current-loc-name').textContent=ride.to
@@ -211,7 +213,6 @@ function play(){
  lastName=name;$('current-loc-name').textContent=name;announce=1.6;hud.classList.add('announce')
  }
  lastSong=song;audio(song)
- $('time-pill').textContent=layer===2?'Зима':layer===1?'Под землёй':['День','Закат','Ночь'][period]
  active=links.find(k=>k.layer===layer&&hypot(k.x-x,k.z-z)<k.r&&(layer!==2||abs(k.base-feet)<2.46))
  $('action').hidden=!active
  if(active)$('action').textContent=(touchScreen?'':'E  ·  ')+active.text
@@ -373,6 +374,12 @@ function play(){
  }
  seasonUI()
  for(const b of document.querySelectorAll('[data-season]'))b.onclick=()=>chooseSeason(b.dataset.season==='winter')
+ // Touch screens have no shortcut strip. Keep the same control beside sound.
+ if(touchScreen){
+  const sky=$('btn-sky')
+  sky.className='ctrl-btn'
+  document.querySelector('.hud-top-right').append(sky)
+ }
  $('btn-sky').onclick=()=>{
  if(layer!==0){toast('Время суток меняется в лагере');return}
  if(session?.online)return session.sky('time')

@@ -78,7 +78,7 @@ export class Camp extends DurableObject {
   super(ctx,env)
   this.budget=new DailyBudget(ctx.storage.kv,Date.now())
   this.mode=policy(this.budget.used).mode
-  this.time=0;this.winter=true;this.serial=0
+  this.resetSky();this.serial=0
   this.players=new Map()
   this.devices=ctx.storage.kv.get('owner-devices')||[]
   const restored=ctx.getWebSockets().map(ws=>[ws,ws.deserializeAttachment()])
@@ -200,7 +200,7 @@ export class Camp extends DurableObject {
     this.broadcast({type:'quota',now,resetAt:this.budget.info(now).resetAt})
     for(const peer of this.players.keys())peer.close(4007,'daily budget')
     this.players.clear()
-    this.time=0;this.winter=true
+    this.resetSky()
    }else this.broadcast({type:'rate',mode,interval})
   }
   // Coalesce writes, including joins. No permanent timer prevents hibernation.
@@ -267,8 +267,12 @@ export class Camp extends DurableObject {
    return q&&q[5]===layer&&Math.hypot(q[1]-x,q[2]-y,q[3]-z)<=15
   })
  }
+ resetSky(){
+  this.time=1 // Sunset
+  this.winter=true
+ }
  roster(){
-  if(!this.players.size){this.time=0;this.winter=true}
+  if(!this.players.size)this.resetSky()
   const leader=this.leader()
   const people=[...this.players.values()]
   // Keep the leader first for older clients, without disturbing join order.
