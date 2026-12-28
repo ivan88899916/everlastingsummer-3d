@@ -32,7 +32,7 @@ async function main(){
  build()
  if(typeof loadWebArtwork==='function')await loadWebArtwork(ART)
  await initRender()
- await campCast.init({loader,camera,uni})
+ if(typeof playWinterTale!=='function')await campCast.init({loader,camera,uni})
  const start=new URLSearchParams(location.hash.slice(1))
  snowSeason=start.get('season')!=='summer'
  const view=Number(start.get('view')),atTime=Number(start.get('time')??(snowSeason?1:0))
@@ -44,6 +44,7 @@ async function main(){
  torch=start.get('torch')==='1'
  window.summer={get season(){return snowSeason?'winter':'summer'},walkEyeHeight,places,go,draw,switchCircuit,setSceneOption,get variations(){return [...variations]},set torch(v){torch=v},get torch(){return torch},camera,blocked,height,collisions,links,rooms,get stats(){return stats},set time(x){period=x===4?0:Math.min(x,2);party=x===3;epilogue=x===4},set quality(x){quality=x;fit()},get layer(){return layer}}
  Object.defineProperty(window.summer,'plaza',{get:()=>plazaLife?.snapshot()??null})
+ if(typeof playWinterTale==='function')return playWinterTale()
  if(typeof restoreWalkView==='function'||!location.search.includes('test'))play()
  else {draw(0);document.body.classList.add('ready');document.querySelector('.hud').hidden=true;document.querySelector('.walk-haze').hidden=true}
 }

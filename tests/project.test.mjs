@@ -36,6 +36,13 @@ test('the location and environment edits produce a valid scene', () => {
   new Function(source)
 })
 
+test('Winter Tale can place the dialogue camera across the dining table', () => {
+  const lunch = readFileSync(new URL('tale/lunch.js',root),'utf8')
+  const seat = Function('authoring', scene(true)+'\n'+lunch+'\nbuild();return winterLunch.seat')()
+  assert.equal(seat.origin.length,3)
+  assert.ok([...seat.origin,seat.yaw].every(Number.isFinite))
+})
+
 test('snow stays on the surface and decorations leave the spawns open', () => {
   const result = Function('authoring', scene(true) + `
     build()

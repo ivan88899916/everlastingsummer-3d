@@ -19,6 +19,22 @@ test('the game uses the plaza sprites without a character picker', () => {
   }
 })
 test('Pages has a valid manifest', () => { check() })
+for (const folder of ['../dist/pages','cloud/online-dist']) {
+  test(folder+' includes the Russian story with its own ending', () => {
+    const read = path => readFileSync(new URL(folder+'/'+path,root),'utf8')
+    assert.match(read('index.html'), /href="\.\/tale\/"/)
+    const page = read('tale/index.html')
+    assert.match(page, /<small>Winter Tale<\/small>/)
+    assert.doesNotMatch(page, /Soviet Games|voices\/|private-archive|wintertale_en/)
+    const data = JSON.parse(page.match(/id="story">([^<]+)<\/script>/)[1])
+    const lines = data.frames.filter(f=>f.text)
+    assert.equal(lines.length,417)
+    assert.equal(lines.at(-1).text,'Команда в лице одного меня желает тебе обрести гармонию и найти свой совёнок ирл')
+    for (const url of [...Object.values(data.media),...Object.values(data.turns).map(t=>t.url)]) {
+      assert.ok(readFileSync(new URL(folder+'/tale/'+url,root)).length>0)
+    }
+  })
+}
 for (const mode of ['duo', 'online']) {
   test(mode+' assets match the generated manifest', () => {
     const files = JSON.parse(readFileSync(new URL('cloud/'+mode+'-files.json', root), 'utf8'))

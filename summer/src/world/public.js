@@ -209,6 +209,7 @@ function dining(){
  for(let i=0;i<6;i++)for(let j=0;j<5;j++){
  let x=(i-2.5)*3.69,z=-2.241-j*3.033
  table(x,z,1.837,.856,.761,0xe8debe)
+ if(i===0&&j===1&&typeof winterLunch==='function')winterLunch(x+.52,z,.761)
  for(let s of [-1,1])for(let t of [-1,1])seat(x+t*.52,z+s*.682,s===1?PI:0,0x855c48)
  detail(()=>{mug(x+.17,.767,z);pole(x,.76,z,.046,.159,ivory);box(x-.159,.842,z,.146,.166,.07,white)})
  }

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Зимняя сказка · Совёнок 3D</title>
+<style>/*style*/</style>
+</head>
+<body>
+<main>
+ <canvas></canvas>
+ <div id="art"></div>
+ <div id="cast"></div>
+ <div id="curtain"></div>
+ <div id="title">
+  <div class="title-box">
+   <p class="kicker">Совёнок &nbsp; ✦ &nbsp; Зимняя сказка в 3D</p>
+   <div class="row">
+    <button id="resume" class="primary" hidden>Продолжить</button>
+    <button id="start" disabled>Загрузка лагеря…</button>
+    <button id="contents" hidden>Главы</button>
+   </div>
+   <small>Winter Tale</small>
+  </div>
+ </div>
+ <div id="intro" hidden><button id="skip">Пропустить заставку ›</button></div>
+ <div class="hud" hidden>
+  <header><span id="place"></span>
+   <div class="row">
+    <button id="roam">Осмотреться</button>
+    <button id="pause">Меню</button>
+   </div>
+  </header>
+  <div id="dialog" hidden>
+   <section id="page" aria-live="polite">
+    <b id="speaker"></b>
+    <div id="words"></div>
+   </section>
+   <footer>
+    <button id="back">‹ Назад</button>
+    <button id="auto" aria-pressed="false">Авто</button>
+    <div id="progress"></div>
+    <button id="forward">Далее &nbsp;❯</button>
+   </footer>
+  </div>
+  <div id="walk" hidden>
+   <div id="guide" hidden><span id="guide-arrow">↑</span> <span id="guide-main"></span> <strong id="guide-distance"></strong></div>
+   <div id="pad"><i></i></div>
+   <div id="destination">
+    <span id="hint"></span>
+    <button class="primary" id="arrive">Сразу к сцене</button>
+   </div>
+   <div hidden>
+    <button id="btn-clear-route"></button><button id="btn-guide-stop"></button>
+    <svg width="0" height="0"><polyline id="guide-line"/></svg>
+   </div>
+  </div>
+ </div>
+ <dialog id="options">
+  <div class="row"><h2>Зимняя сказка</h2><button id="close" aria-label="Закрыть">✕</button></div>
+  <div id="saved"></div>
+  <label>Громкость <input id="volume" type="range" min="0" max="100" value="65"></label>
+  <label><input id="artwork" type="checkbox"> Фоны из мода вместо 3D</label>
+  <label><input id="direct" type="checkbox"> Переходить между сценами без ходьбы</label>
+  <label>Графика <select id="quality"><option>Эко</option><option>Средняя</option><option>HD</option></select></label>
+  <h3>Главы</h3><div id="chapters"></div>
+  <p>Клик по 3D-сцене включает обзор мышью. Esc возвращает курсор. Пробел или клик по тексту — далее, ← — назад. При прогулке используйте WASD или стик и свайп.</p>
+  <button id="home">На заставку</button>
+ </dialog>
+ <div id="end" hidden><button class="primary" id="finish">В главное меню</button></div>
+</main>
+<script type="application/json" id="story">/*story*/</script>
+<script>/*bundle*/</script>
+</body>
+</html>

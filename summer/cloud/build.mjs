@@ -88,6 +88,10 @@ export async function buildPages(js){
  if(html.includes('id="btn-review"')||!html.includes('src="'+script+'"')||!html.includes('id="btn-sound"')||html.includes('/*bundle*/'))throw Error('Unexpected page markup')
  if(mode)html=html.replace('</style>',()=>read('cloud/'+mode+'/style.css')+'</style>')
    .replace('<div class="hud">',()=>'<div class="hud">'+read('cloud/'+mode+'/panel.html'))
+ if(online){
+  const {addStory}=await import('../tale/web.mjs')
+  html=await addStory({html,put,art,sounds,grove})
+ }
  put('index.html',html)
  const manifest={}
  for(const [name,buf] of files){
@@ -104,5 +108,6 @@ export async function buildPages(js){
 }
 
 if(trial)throw Error('Cannot publish a partial scene')
-const js=await packScene(withFoliage(campScene()),true,sprite)
+const grove=withFoliage(campScene())
+const js=await packScene(grove,true,sprite)
 await buildPages(js)
