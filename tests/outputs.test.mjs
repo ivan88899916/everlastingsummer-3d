@@ -15,14 +15,14 @@ test('the game uses the plaza sprites without a character picker', () => {
   assert.match(readFileSync(new URL('../dist/pages/credits.txt',root),'utf8'), /MIT License/)
   for (const file of ['../dist/pages/game.js','release/walk.js','cloud/duo-dist/walk.js','cloud/online-dist/walk.js']) {
     const bundle = readFileSync(new URL(file,root),'utf8')
-    assert.ok(bundle.includes('MIT License') && bundle.includes('lookId'),file)
+    assert.ok(bundle.includes('MIT License') && bundle.includes('lookId') && bundle.includes('bool summerCanopy='),file)
   }
 })
 test('Pages has a valid manifest', () => { check() })
 for (const mode of ['duo', 'online']) {
   test(mode+' assets match the generated manifest', () => {
     const files = JSON.parse(readFileSync(new URL('cloud/'+mode+'-files.json', root), 'utf8'))
-    for (const key of ['index.html','walk.js','sound/step_path.ogg']) assert.ok(files[key], key)
+    for (const key of ['index.html','walk.js','sound/step_path.ogg','art/sprays.webp','art/understory.webp']) assert.ok(files[key], key)
     for (const [key,entry] of Object.entries(files)) {
       const bytes = readFileSync(new URL('cloud/'+mode+'-dist/'+key, root))
       assert.equal(bytes.length, entry.bytes, key)

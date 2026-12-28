@@ -6,6 +6,7 @@ import {build} from 'esbuild'
 import sharp from 'sharp'
 import {fileURLToPath} from 'node:url'
 import {scene as campScene,trial} from '../locations/scene.mjs'
+import {withFoliage,foliageFiles} from '../trees/foliage.mjs'
 import {banner,packScene} from '../pack.mjs'
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 const duo=process.argv[2]==='--duo'
@@ -38,7 +39,7 @@ export async function buildPages(js){
   art[key]=put('art/'+name,bytes)
   if(key!=='map')transfers.push([key,art[key],bytes.length])
  }
- for(const [key,file] of [['baked','assets/textures/light.png'],['sprig','assets/textures/sprig.webp']]){
+ for(const [key,file] of [['baked','assets/textures/light.png'],['sprig','assets/textures/sprig.webp'],...Object.entries(foliageFiles)]){
   const bytes=fs.readFileSync(file)
   art[key]=put('art/'+path.basename(file),bytes)
   transfers.push([key,art[key],bytes.length])
@@ -103,5 +104,5 @@ export async function buildPages(js){
 }
 
 if(trial)throw Error('Cannot publish a partial scene')
-const js=await packScene(campScene(),true,sprite)
+const js=await packScene(withFoliage(campScene()),true,sprite)
 await buildPages(js)

@@ -309,7 +309,12 @@ function tree(x,z,kind=0,scale=1,y=0,simple=false,shoreTree=false){
  if(shoreTree)w=4.56-k*1.5
  if(simple){
  const height=w*(scots?.63:1)
- local(X,Z,a,()=>{board(0,h,0,w,height,white,conifer||scots?12:2);local(0,0,H,()=>board(0,h,0,w,height,white,conifer||scots?12:1))})
+ // Use the same branch renderer for distant trees without shifting the forest.
+ const saved=seed
+ bough(X,h,Z,w,height*.82,conifer||scots?12:2,.93+k*.12)
+ bough(X*.67,h-height*.16,Z*.67,w*.74,height*.69,conifer||scots?4:1,.83+k*.09)
+ seed=saved
+ tube(start,tip,r*.4,col,.022,4,-5,false)
  }else{
  // Preserve the random sequence that places neighbouring trees.
  const tex=conifer?(i%3?12:4):pick([1,2,3,6])
